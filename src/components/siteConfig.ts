@@ -1,4 +1,5 @@
 export const hiddenChromeRoutes = [
+  '/desktop-preview',
   '/elephrend/privacy',
   '/elephrend/support',
   '/elephrend/welcome',
