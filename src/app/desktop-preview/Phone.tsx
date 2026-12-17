@@ -10,6 +10,12 @@ const WhoseTurn = dynamic(() => import('./demos/whose-turn/WhoseTurn'), {
   ssr: false,
 });
 
+const ThirdCounselor = dynamic(() => import('./demos/third-counselor/ThirdCounselor'), {
+  loading: () => <div className="phone-demo-loading" role="status">Opening Third Counselor…</div>,
+  ssr: false,
+});
+const playableIds = new Set(['turn', 'counselor']);
+
 const apps = [
   {
     id: 'counselor', name: 'Third Counselor', icon: Users,
@@ -64,7 +70,7 @@ export default function Phone() {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const homeRef = useRef<HTMLButtonElement | null>(null);
   const openApp = (next: App) => {
-    setApp(next); setScreen(null); setPlayable(next.id === 'turn');
+    setApp(next); setScreen(null); setPlayable(playableIds.has(next.id));
     requestAnimationFrame(() => headingRef.current?.focus());
   };
   const goHome = () => {
@@ -74,7 +80,7 @@ export default function Phone() {
   const current = screen !== null ? app?.screens[screen] : null;
   return (
     <div className="phone-stage">
-      <div className={`portfolio-phone ${app ? 'has-app' : 'at-home'} ${playable ? 'is-turn-demo' : ''}`} onKeyDown={event => {
+      <div className={`portfolio-phone ${app ? 'has-app' : 'at-home'} ${playable ? app?.id === 'counselor' ? 'is-counselor-demo' : 'is-turn-demo' : ''}`} onKeyDown={event => {
         if (event.key !== 'Escape' || !app) return;
         event.preventDefault(); event.stopPropagation();
         if (playable) setPlayable(false); else if (screen !== null) setScreen(null); else goHome();
@@ -93,7 +99,7 @@ export default function Phone() {
           <div className="phone-page-dots" aria-hidden="true"><i /><i /></div>
         </div> : <>
           <header className="phone-app-header"><button onClick={() => playable ? setPlayable(false) : screen === null ? goHome() : setScreen(null)} aria-label={playable ? `Back to ${app.name} overview` : screen === null ? 'Back to phone home' : `Back to ${app.name} overview`}><ChevronLeft size={19} /></button><span>{app.name}</span><button onClick={goHome} aria-label="Phone home"><Home size={16} /></button></header>
-          {playable && app.id === 'turn' ? <WhoseTurn /> : current ? <div className="phone-tour">
+          {playable && app.id === 'counselor' ? <ThirdCounselor /> : playable && app.id === 'turn' ? <WhoseTurn /> : current ? <div className="phone-tour">
             <div className="tour-image"><Image src={current.image} alt={`${app.name}: ${current.title}. Actual app screenshot.`} width={660} height={1260} unoptimized priority /></div>
             <div className="tour-caption" aria-live="polite"><span>SCREEN TOUR · {(screen ?? 0) + 1} / {app.screens.length}</span><h3>{current.title}</h3><p>{current.text}</p></div>
             <nav className="tour-controls" aria-label="Screenshot tour controls">
@@ -103,16 +109,16 @@ export default function Phone() {
             </nav>
           </div> : <div className="phone-app-overview">
             <AppIcon app={app} />
-            <span className="phone-preview-kind">{app.id === 'turn' ? 'PLAYABLE / LOCAL DEMO' : app.screens.length ? 'REAL APP / SCREEN TOUR' : 'APP / PRODUCT OVERVIEW'}</span>
+            <span className="phone-preview-kind">{playableIds.has(app.id) ? 'PLAYABLE / LOCAL DEMO' : app.screens.length ? 'REAL APP / SCREEN TOUR' : 'APP / PRODUCT OVERVIEW'}</span>
             <h2 ref={headingRef} tabIndex={-1}>{app.name}</h2>
             <p className="phone-app-summary">{app.summary}</p>
             <p>{app.description}</p>
-            {app.id === 'turn' && <button className="phone-tour-start" onClick={() => setPlayable(true)}>Play the local demo <ArrowRight size={16} /></button>}
+            {playableIds.has(app.id) && <button className="phone-tour-start" onClick={() => setPlayable(true)}>Play the local demo <ArrowRight size={16} /></button>}
             {app.screens.length > 0 && <><button className="phone-tour-start" onClick={() => setScreen(0)}>Explore the actual screens <ArrowRight size={16} /></button><div className="phone-filmstrip">{app.screens.map((s, i) => <button key={s.image} onClick={() => setScreen(i)} aria-label={`View ${s.title}`}><Image src={s.image} alt="" width={90} height={172} unoptimized /></button>)}</div></>}
             <h3>Inside the app</h3>
             <ul className="phone-feature-list">{app.features.map(f => <li key={f}><Check size={13} />{f}</li>)}</ul>
             <a className="phone-source-link" href={app.source} target="_blank" rel="noopener noreferrer">{app.id === 'elephrend' ? 'Visit Elephrend' : 'Explore the source'}<ExternalLink size={14} /></a>
-            <p className="phone-preview-note">{app.id === 'turn' ? 'A browser recreation of the actual screens using the app’s game engine. Sample players replace the live multiplayer service.' : app.screens.length ? 'Original interface imagery. This is a screen tour, not a running app.' : 'A product overview from the app’s source. A playable build is not included yet.'}</p>
+            <p className="phone-preview-note">{app.id === 'counselor' ? 'A local browser recreation with the actual app’s fictional sample data. Contacts, interaction logging, calendar, dashboard, and an illustrated sample map share in-memory state.' : app.id === 'turn' ? 'A browser recreation of the actual screens using the app’s game engine. Sample players replace the live multiplayer service.' : app.screens.length ? 'Original interface imagery. This is a screen tour, not a running app.' : 'A product overview from the app’s source. A playable build is not included yet.'}</p>
           </div>}
         </>}
         <button className="phone-home-button" ref={homeRef} onClick={goHome} aria-label="Return to phone home"><span /></button>
