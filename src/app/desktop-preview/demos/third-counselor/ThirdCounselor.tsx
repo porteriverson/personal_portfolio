@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Home, Map as MapIcon, MapPin, MessageCircle, Minus, Plus, RotateCcw, Search, Users, X } from 'lucide-react';
 import { addDays, addMonths } from './core/dates';
 import type { CalendarEvent, Interaction, Person, Reminder } from './core/types';
@@ -12,7 +12,7 @@ type Sheet = { kind: 'interaction'; personId?: string } | { kind: 'event'; event
 const tabs = [ { id: 'home', label: 'Home', icon: Home }, { id: 'contacts', label: 'Contacts', icon: Users }, { id: 'map', label: 'Map', icon: MapIcon }, { id: 'calendar', label: 'Calendar', icon: CalendarDays } ] as const;
 
 /** Browser reconstruction of Third Counselor's core screens, with its fictional fixtures. */
-export default function ThirdCounselor() {
+export default function ThirdCounselor({ onNavigationChange }: { onNavigationChange?: (back: (() => void) | null) => void }) {
   const [data, setData] = useState(createSampleState);
   const [page, setPage] = useState<Page>('home');
   const [personId, setPersonId] = useState(data.people[0].id);
@@ -37,7 +37,16 @@ export default function ThirdCounselor() {
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); scrollRef.current?.scrollTo(0, 0); }, [page, personId]);
   const openPerson = (id: string) => { setPersonBack(page === 'person' ? 'contacts' : page); setPersonId(id); setPage('person'); };
   const openSheet = (next: Sheet) => { openerRef.current = document.activeElement as HTMLElement; setSheet(next); };
-  const closeSheet = () => { setSheet(null); requestAnimationFrame(() => openerRef.current?.isConnected ? openerRef.current.focus({ preventScroll: true }) : headingRef.current?.focus()); };
+  const closeSheet = useCallback(() => { setSheet(null); requestAnimationFrame(() => openerRef.current?.isConnected ? openerRef.current.focus({ preventScroll: true }) : headingRef.current?.focus()); }, []);
+  const goBack = useCallback(() => {
+    if (sheet) closeSheet();
+    else if (page === 'person') setPage(personBack);
+    else if (page !== 'home') setPage('home');
+  }, [sheet, closeSheet, page, personBack]);
+  useEffect(() => {
+    onNavigationChange?.(page === 'home' && !sheet ? null : goBack);
+    return () => onNavigationChange?.(null);
+  }, [onNavigationChange, page, sheet, goBack]);
   const logFor = (id?: string) => openSheet({ kind: 'interaction', personId: id });
   const newEvent = (id?: string) => openSheet({ kind: 'event', date: selectedDate, personId: id });
   const editEvent = (event: CalendarEvent) => openSheet({ kind: 'event', eventId: event.id, date: event.date });
@@ -67,12 +76,12 @@ export default function ThirdCounselor() {
   const daysReminders = openReminders.filter(r => r.dueDate === selectedDate);
   const personInteractions = data.interactions.filter(i => i.personId === person.id).sort((a, b) => b.date.localeCompare(a.date));
 
-  return <div className="tc-app" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (sheet) closeSheet(); else if (page === 'person') setPage(personBack); else if (page !== 'home') setPage('home'); } }}>
+  return <div className="tc-app" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); goBack(); } }}>
     <div className="tc-sample-banner"><span /> Sample data · changes stay in this preview</div>
     <span className="sr-only" role="status">{notice}</span>
     <div className="tc-main" inert={!!sheet}>
       <header className="tc-header">
-        {(page === 'person' || page === 'reminders') && <button className="tc-icon-button" onClick={() => setPage(page === 'person' ? personBack : 'home')} aria-label={page === 'person' ? 'Back to previous screen' : 'Back to dashboard'}><ArrowLeft size={18} /></button>}
+        {(page === 'person' || page === 'reminders') && <button className="tc-icon-button" onClick={goBack} aria-label={page === 'person' ? 'Back to previous screen' : 'Back to dashboard'}><ArrowLeft size={18} /></button>}
         <h2 ref={headingRef} tabIndex={-1}>{sectionTitle}</h2>
         {page === 'home' && <button className="tc-icon-button" onClick={() => setPage('reminders')} aria-label={`Open reminders, ${openReminders.length} pending`}><Bell size={18} /><i /></button>}
         {(page === 'home' || page === 'person') && <button className="tc-button tc-compact" onClick={() => logFor(page === 'person' ? person.id : undefined)}><Plus size={13} /> Log interaction</button>}

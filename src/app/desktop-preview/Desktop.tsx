@@ -1,36 +1,45 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Check, Code2, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Heart, HelpCircle, Linkedin, Mail, Maximize2, Minus, MousePointer2, Search, Smartphone, UserRound, Wifi, X } from 'lucide-react';
+import emailjs from '@emailjs/browser';
+import { ArrowLeft, ArrowRight, Bot, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Linkedin, List, Mail, Maximize2, Minus, Search, Smartphone, UserRound, Wifi, X } from 'lucide-react';
 import { projectsData } from '@/app/(informative)/projects/data/projectData';
 import type { Project } from '@/app/(informative)/projects/types/project';
 import { formatProjectTimeframe } from '@/app/(informative)/projects/utils/projectDates';
 import { siteContactLinks } from '@/components/siteConfig';
 import ResumeWindow from './ResumeWindow';
 import Phone from './Phone';
+import AgentConnect from './AgentConnect';
 import './desktop.css';
 
-type AppId = 'welcome' | 'about' | 'projects' | 'resume' | 'apps' | 'contact';
-type WindowState = { id: AppId; minimized: boolean; x: number; y: number; maximized: boolean };
+type AppId = 'welcome' | 'about' | 'projects' | 'resume' | 'apps' | 'contact' | 'agent';
+type WindowState = { id: AppId; minimized: boolean; x: number; y: number; maximized: boolean; width?: number; height?: number };
+const resizeCorners = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
+type ResizeCorner = (typeof resizeCorners)[number];
+type ResizeDrag = { id: AppId; corner: ResizeCorner; startX: number; startY: number; x: number; y: number; width: number; height: number };
 const shortcuts = [
-  { id: 'welcome', name: 'Start here', icon: HelpCircle, color: 'cream' },
+  { id: 'welcome', name: 'Home', icon: Home, color: 'cream' },
   { id: 'about', name: 'About me', icon: UserRound, color: 'sage' },
   { id: 'projects', name: 'Projects', icon: FolderOpen, color: 'orange' },
   { id: 'resume', name: 'Resume', icon: FileText, color: 'cream' },
   { id: 'apps', name: 'Mobile apps', icon: Smartphone, color: 'lilac' },
   { id: 'contact', name: 'Contact', icon: Mail, color: 'blue' },
+  { id: 'agent', name: 'Connect your agent', icon: Bot, color: 'yellow' },
 ] as const;
-const titleFor = (id: AppId) => id === 'welcome' ? 'Welcome' : shortcuts.find(s => s.id === id)!.name;
+const titleFor = (id: AppId) => id === 'about' ? 'My Journey' : id === 'contact' ? 'New message' : shortcuts.find(s => s.id === id)!.name;
+const menuLabelFor = (id: AppId) => id === 'about' ? 'About' : id === 'projects' ? 'Files' : id === 'apps' ? 'Apps' : id === 'agent' ? 'Agents' : shortcuts.find(s => s.id === id)!.name;
 
 export default function Desktop() {
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [clock, setClock] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  const [openMenu, setOpenMenu] = useState<'porter' | 'files' | null>(null);
   const focusTarget = useRef<AppId | null>(null);
   const windowRefs = useRef<Partial<Record<AppId, HTMLElement | null>>>({});
   const drag = useRef<{ id: AppId; x: number; y: number; startX: number; startY: number } | null>(null);
+  const resizeDrag = useRef<ResizeDrag | null>(null);
   const active = [...windows].reverse().find(w => !w.minimized)?.id;
 
   useEffect(() => {
@@ -103,6 +112,36 @@ export default function Desktop() {
     const y = Math.max(54 - baseTop, Math.min(window.innerHeight - 64 - baseTop, d.y + event.clientY - d.startY));
     setWindows(prev => prev.map(w => w.id === d.id ? { ...w, x, y } : w));
   };
+  const startResize = (event: PointerEvent<HTMLButtonElement>, w: WindowState, corner: ResizeCorner) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || w.maximized || window.innerWidth <= 760 || w.id === 'apps') return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const rect = windowRefs.current[w.id]?.getBoundingClientRect();
+    if (!rect) return;
+    resizeDrag.current = { id: w.id, corner, startX: event.clientX, startY: event.clientY, x: w.x, y: w.y, width: rect.width, height: rect.height };
+  };
+  const moveResize = (event: PointerEvent<HTMLButtonElement>) => {
+    const d = resizeDrag.current;
+    if (!d) return;
+    event.preventDefault();
+    const deltaX = event.clientX - d.startX;
+    const deltaY = event.clientY - d.startY;
+    const fromLeft = d.corner.endsWith('left');
+    const fromTop = d.corner.startsWith('top');
+    const maxWidth = window.innerWidth <= 1100 ? window.innerWidth - 200 : window.innerWidth - 270;
+    const width = Math.max(Math.min(480, maxWidth), Math.min(maxWidth, d.width + (fromLeft ? -deltaX : deltaX)));
+    const height = Math.max(360, Math.min(window.innerHeight - 120, d.height + (fromTop ? -deltaY : deltaY)));
+    const widthChange = width - d.width;
+    const heightChange = height - d.height;
+    setWindows(prev => prev.map(w => w.id === d.id ? {
+      ...w,
+      width,
+      height,
+      x: d.x + (fromLeft ? -widthChange / 2 : widthChange / 2),
+      y: d.y + (fromTop ? -heightChange : 0),
+    } : w));
+  };
 
   return (
     <main className="porter-desktop">
@@ -110,15 +149,36 @@ export default function Desktop() {
       <div className="sr-only" role="status">{announcement}</div>
       <div className="desktop-wallpaper" aria-hidden="true" />
       <header className="desktop-menubar">
-        <Image className="desktop-logo" src="/favicon.ico" alt="Porter Iverson" width={28} height={28} />
-        <strong>Porter Iverson</strong>
-        <button id="desktop-home" className="menu-icon" onClick={showDesktop} aria-label="Show desktop" title="Show desktop"><Grid2X2 size={17} /></button>
-        <div className="window-switcher" aria-label="Open windows">
-          {windows.map(w => <button key={w.id} onClick={() => open(w.id)} aria-label={`Show ${titleFor(w.id)}${w.minimized ? ', minimized' : ''}`} title={titleFor(w.id)} aria-pressed={active === w.id}>
-            {(() => { const Icon = shortcuts.find(s => s.id === w.id)!.icon; return <Icon size={15} />; })()}
-            {w.minimized && <span className="minimized-indicator" />}
-          </button>)}
+        <div className="menubar-dropdown">
+          <button className="menubar-brand" aria-haspopup="menu" aria-expanded={openMenu === 'porter'} onClick={() => setOpenMenu(openMenu === 'porter' ? null : 'porter')}>
+            <Image className="desktop-logo" src="/favicon.ico" alt="" width={28} height={28} />
+            <strong>Porter Iverson</strong>
+          </button>
+          {openMenu === 'porter' && <div className="menubar-dropdown-panel" role="menu" aria-label="Porter Iverson">
+            <button role="menuitem" onClick={() => { open('welcome'); setOpenMenu(null); }}>Home</button>
+            <Link role="menuitem" href="/" onClick={() => setOpenMenu(null)}>Classic site</Link>
+          </div>}
         </div>
+        <nav className="window-switcher" aria-label="Portfolio apps">
+          <div className="menubar-dropdown">
+            <button className="menubar-menu-trigger" aria-haspopup="menu" aria-expanded={openMenu === 'files'} onClick={() => setOpenMenu(openMenu === 'files' ? null : 'files')}>Files</button>
+            {openMenu === 'files' && <div className="menubar-dropdown-panel" role="menu" aria-label="Files">
+              {(['resume', 'apps'] as const).map(id => {
+                const w = windows.find(item => item.id === id);
+                const label = menuLabelFor(id);
+                return <button key={id} role="menuitem" aria-label={`Open ${label}${w?.minimized ? ', minimized' : ''}`} onClick={() => { open(id); setOpenMenu(null); }}>{label}</button>;
+              })}
+            </div>}
+          </div>
+          {(['about', 'contact', 'agent'] as const).map(id => {
+            const app = shortcuts.find(item => item.id === id)!;
+            const w = windows.find(item => item.id === id);
+            return <button key={id} onClick={() => open(id)} aria-label={`Open ${menuLabelFor(id)}${w?.minimized ? ', minimized' : ''}`} title={menuLabelFor(id)} aria-pressed={active === id}>
+              <span>{menuLabelFor(id)}</span>
+              {w && <span className={`minimized-indicator ${w.minimized ? 'is-minimized' : ''}`} />}
+            </button>;
+          })}
+        </nav>
         <div className="system-tray"><Wifi size={14} /><time suppressHydrationWarning>{clock}</time></div>
       </header>
       <nav className="desktop-shortcuts" aria-label="Portfolio shortcuts">
@@ -136,7 +196,7 @@ export default function Desktop() {
         ref={node => { windowRefs.current[w.id] = node; }}
         tabIndex={-1} role="region" aria-label={`${titleFor(w.id)} window`}
         className={`desktop-window ${w.id === 'welcome' ? 'welcome-window' : ''} ${w.id === 'apps' ? 'phone-window' : ''} ${w.maximized ? 'is-maximized' : ''} ${active === w.id ? 'is-active' : ''}`}
-        style={{ '--window-x': `${w.x}px`, '--window-y': `${w.y}px`, zIndex: 100 + index } as CSSProperties}
+        style={{ '--window-x': `${w.x}px`, '--window-y': `${w.y}px`, '--window-width': w.width ? `${w.width}px` : undefined, '--window-height': w.height ? `${w.height}px` : undefined, zIndex: 100 + index } as CSSProperties}
         onPointerDownCapture={() => front(w.id)} onFocusCapture={() => front(w.id)}
         onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); dismiss(w.id); } }}
       >
@@ -150,34 +210,52 @@ export default function Desktop() {
           <button className="window-home" onClick={showDesktop} aria-label="Show desktop" title="Show desktop"><Grid2X2 size={15} /></button>
         </header>
         <div className="window-content">
-          {w.id === 'welcome' ? <Welcome open={open} /> : w.id === 'about' ? <About open={open} /> : w.id === 'projects' ? <Projects /> : w.id === 'resume' ? <ResumeWindow onContact={() => open('contact')} /> : w.id === 'contact' ? <Contact /> : <Phone />}
+          {w.id === 'welcome' ? <Welcome open={open} /> : w.id === 'about' ? <About open={open} /> : w.id === 'projects' ? <Projects /> : w.id === 'resume' ? <ResumeWindow onContact={() => open('contact')} /> : w.id === 'contact' ? <Contact /> : w.id === 'agent' ? <AgentConnect onContact={() => open('contact')} /> : <Phone />}
         </div>
+        {!w.maximized && w.id !== 'apps' && resizeCorners.map(corner => <button key={corner} className={`resize-handle resize-${corner}`} aria-label={`Resize ${titleFor(w.id)} window from ${corner}`} onPointerDown={event => startResize(event, w, corner)} onPointerMove={moveResize} onPointerUp={() => { resizeDrag.current = null; }} onLostPointerCapture={() => { resizeDrag.current = null; }} />)}
       </section>)}
     </main>
   );
 }
 
 function Welcome({ open }: { open: (id: AppId) => void }) {
-  return <div className="welcome-body"><div className="welcome-copy"><span className="eyebrow"><span className="status-dot"/> NICE TO MEET YOU</span><h2>I’m Porter.<br/>I like to <span>build things.</span></h2><p>I’m a student at BYU getting a master’s degree in Information Systems Management. I’m fascinated by the potential of technology to solve problems and improve lives.</p><p className="welcome-intro-line">Welcome to my desktop. Make yourself at home.</p><div className="welcome-actions"><button className="primary-button" onClick={() => open('projects')}>Explore my work <ArrowRight size={17}/></button><button className="text-button" onClick={() => open('about')}>A little about me <ArrowRight size={15}/></button></div><div className="welcome-footnote"><MousePointer2 size={14}/><span>Click an icon to explore. Drag windows to arrange your desktop.</span></div></div><div className="welcome-portrait"><div className="portrait-arch"><Image src="/Iverson,Porter.png" alt="Porter Iverson" width={420} height={480} priority/></div><span className="portrait-spark">✳</span><span className="portrait-label">The human behind the work.</span><span className="portrait-sticker"><Code2 size={16}/> Builder at heart</span></div><div className="welcome-bottom"><span>01 / WELCOME</span><span>Your curiosity is the only system requirement. <Heart size={12}/></span></div></div>;
+  return <div className="welcome-body"><div className="welcome-copy"><h2>I’m Porter.</h2><p>I’m a BYU student pursuing a master’s degree in Information Systems Management. I enjoy building technology that solves problems and improves people’s lives.</p><div className="welcome-actions"><button className="primary-button" onClick={() => open('projects')}>View projects <ArrowRight size={17}/></button><button className="text-button" onClick={() => open('about')}>About me <ArrowRight size={15}/></button></div><div className="welcome-links" aria-label="Social links"><a href={siteContactLinks.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={16}/> LinkedIn <ExternalLink size={12}/></a><a href={siteContactLinks.github} target="_blank" rel="noopener noreferrer"><Github size={16}/> GitHub <ExternalLink size={12}/></a></div></div><div className="welcome-portrait"><div className="portrait-arch"><Image src="/Iverson,Porter.png" alt="Porter Iverson" width={420} height={480} priority/></div></div></div>;
 }
 
 function About({ open }: { open: (id: AppId) => void }) {
-  const moments = [ { title: 'Fremont High School', date: '2018–2020', image: '/graduation.png', text: 'I love to be involved in my community. I was the Student Body President and captain of the soccer team. Planning our biggest events and competing for Fremont filled me with school pride.' }, { title: 'Texas McAllen Mission', date: '2021–2023', image: '/missionary.png', text: 'There is joy in serving others! For two years I lived in the Rio Grande Valley of Southern Texas. I learned Spanish and how to connect with people from diverse backgrounds.' }, { title: 'BYU Soccer', date: '2023–Present', image: '/soccer.png', text: 'Competing at the highest level and winning back-to-back National Championships requires teamwork and unity. Brotherhood is the best word to describe my experience playing soccer at BYU.' }, { title: 'Information Systems at BYU', date: '2023–Present', image: '/Iverson,Porter.png', text: 'I study daily to sharpen my skills in web development, business analytics, software engineering, and product management. My expected graduation date is April 2027.' } ];
-  return <div className="content-page"><span className="eyebrow">BEYOND THE CODE</span><h2>A few defining moments.</h2><p className="page-lede">The people, places, and experiences that have shaped my journey.</p><div className="moments">{moments.map(m => <article key={m.title}><Image src={m.image} alt={m.title} width={170} height={140}/><div><span className="eyebrow">{m.date}</span><h3>{m.title}</h3><p>{m.text}</p></div></article>)}</div><button className="primary-button" onClick={() => open('contact')}>Let’s connect <ArrowRight size={16}/></button></div>;
+  const moments = [ { title: 'Fremont High School', date: '2018–2020', image: '/graduation.png', text: 'I served as Student Body President and captained the soccer team, organizing school events and building community.' }, { title: 'Texas McAllen Mission', date: '2021–2023', image: '/missionary.png', text: 'I spent two years in South Texas, learned Spanish, and built connections with people from different backgrounds.' }, { title: 'BYU Soccer', date: '2023–Present', image: '/soccer.png', text: 'Playing on BYU’s back-to-back national championship teams has taught me the value of trust and teamwork.' }, { title: 'Information Systems at BYU', date: '2023–Present', image: '/Iverson,Porter.png', text: 'I study web development, analytics, software engineering, and product management. I expect to graduate in April 2027.' } ];
+  return <div className="content-page"><h2>My Journey</h2><div className="moments">{moments.map(m => <article key={m.title}><Image src={m.image} alt={m.title} width={170} height={140}/><div><span className="eyebrow">{m.date}</span><h3>{m.title}</h3><p>{m.text}</p></div></article>)}</div><button className="primary-button" onClick={() => open('contact')}>Contact me <ArrowRight size={16}/></button></div>;
 }
 
 function Projects() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All');
   const [selected, setSelected] = useState<Project | null>(null);
+  const [view, setView] = useState<'icons' | 'list'>('icons');
   const [imageIndex, setImageIndex] = useState(0);
   const filtered = projectsData.filter(p => (filter === 'All' || p.type === filter) && `${p.title} ${p.technologies.join(' ')}`.toLowerCase().includes(query.toLowerCase()));
   if (selected) return <div className="content-page project-detail"><button className="text-button back-link" onClick={() => setSelected(null)}><ArrowLeft size={15}/> All projects</button><span className="eyebrow">{selected.type} / {formatProjectTimeframe(selected)}</span><h2>{selected.title}</h2><div className="project-screenshot"><Image src={selected.images[imageIndex]} alt={`${selected.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/><div className="screenshot-nav">{selected.images.map((_, i) => <button key={i} aria-label={`Show screenshot ${i + 1}`} aria-pressed={imageIndex === i} onClick={() => setImageIndex(i)}>{i + 1}</button>)}</div></div><p>{selected.description}</p>{selected.contributions && <><h3>{selected.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{selected.contributions}</p></>}<div className="tech-tags">{selected.technologies.map(t => <span key={t}>{t}</span>)}</div><div className="project-links">{selected.demoLink && selected.demoLink !== '#' && <a className="primary-button" href={selected.demoLink} target="_blank" rel="noopener noreferrer">Open live site <ExternalLink size={15}/></a>}{selected.video && <a className="secondary-button" href={selected.video} target="_blank" rel="noopener noreferrer">Recorded demo <ExternalLink size={15}/></a>}{selected.repoLink && selected.repoLink !== '#' && <a className="secondary-button" href={selected.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>;
-  return <div className="content-page"><div className="page-heading"><div><span className="eyebrow">THE WORKBENCH</span><h2>Ideas, made real.</h2></div><span className="count-badge">{projectsData.length} projects</span></div><p className="page-lede">Products, client work, and experiments built to solve real problems.</p><div className="project-toolbar"><div className="filter-tabs" aria-label="Filter projects">{['All', 'Personal', 'Professional', 'Group'].map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div><label className="project-search"><Search size={15}/><input aria-label="Search projects" placeholder="Find a project…" value={query} onChange={e => setQuery(e.target.value)}/></label></div><div className="project-grid">{filtered.map(p => <button key={p.id} className="project-tile" onClick={() => { setSelected(p); setImageIndex(0); }}><div className="project-thumbnail"><Image src={p.images[0]} alt="" width={440} height={240} unoptimized/>{p.status && <span>{p.status}</span>}</div><div className="project-tile-copy"><span className="eyebrow">{p.type}</span><h3>{p.title}<ArrowRight size={17}/></h3><p>{p.technologies.slice(0, 3).join(' / ')}</p></div></button>)}</div>{!filtered.length && <div className="empty-state"><Search size={30}/><h3>No projects found.</h3><p>Try another name or technology.</p><button className="secondary-button" onClick={() => { setQuery(''); setFilter('All'); }}>Clear filters</button></div>}</div>;
+  return <div className="content-page project-explorer"><div className="explorer-heading"><h2>Projects</h2><span className="count-badge">{filtered.length} items</span></div><div className="project-toolbar"><div className="filter-tabs" aria-label="Project folders">{['All', 'Personal', 'Professional', 'Group'].map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div><div className="explorer-tools"><label className="project-search"><Search size={15}/><input aria-label="Search projects" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)}/></label><div className="view-switch" aria-label="Project view"><button aria-label="Icon view" title="Icon view" aria-pressed={view === 'icons'} onClick={() => setView('icons')}><Grid2X2 size={16}/></button><button aria-label="List view" title="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={17}/></button></div></div></div><div className={`project-grid ${view === 'list' ? 'list-view' : ''}`}>{filtered.map(p => <button key={p.id} className="project-tile" onClick={() => { setSelected(p); setImageIndex(0); }}><div className="project-thumbnail"><Image src={p.images[0]} alt="" width={440} height={240} unoptimized/>{p.status && <span>{p.status}</span>}</div><div className="project-tile-copy"><span className="eyebrow">{p.type}</span><h3>{p.title}<ArrowRight size={17}/></h3><p>{p.technologies.slice(0, 3).join(' / ')}</p></div></button>)}</div>{!filtered.length && <div className="empty-state"><Search size={30}/><h3>No projects found.</h3><button className="secondary-button" onClick={() => { setQuery(''); setFilter('All'); }}>Clear filters</button></div>}</div>;
 }
 
 function Contact() {
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
-  return <div className="content-page contact-page"><div className="contact-stamp"><Mail size={44} strokeWidth={1.3}/><span>✳</span></div><span className="eyebrow">GOOD THINGS START WITH A HELLO</span><h2>Let’s make<br/>a connection.</h2><p className="page-lede">Have a project in mind, a question about my work, or a shared love of soccer? I’d love to hear from you.</p><a className="primary-button" href={siteContactLinks.email}>Email Porter <ArrowRight size={17}/></a><button className="text-button" onClick={async () => { try { await navigator.clipboard.writeText(siteContactLinks.email.replace('mailto:', '')); setCopied(true); setCopyError(false); } catch { setCopyError(true); } }}>{copied ? <><Check size={15}/> Email copied</> : 'Copy email address'}</button><p role="status">{copyError ? siteContactLinks.email.replace('mailto:', '') : copied ? 'Ready to paste into your email app.' : ''}</p><div className="contact-socials"><a href={siteContactLinks.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={19}/><span>LinkedIn<small>Let’s connect professionally</small></span><ExternalLink size={14}/></a><a href={siteContactLinks.github} target="_blank" rel="noopener noreferrer"><Github size={19}/><span>GitHub<small>A closer look at the code</small></span><ExternalLink size={14}/></a></div></div>;
+  const [senderName, setSenderName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+    if (!serviceId || !templateId || !publicKey) { setStatus('error'); return; }
+    setStatus('sending');
+    try {
+      await emailjs.send(serviceId, templateId, { name: senderName, email: senderEmail, subject, message, from_name: senderName, from_email: senderEmail, to_name: 'Porter Iverson' }, { publicKey });
+      setStatus('sent');
+      setSenderName(''); setSenderEmail(''); setSubject(''); setMessage('');
+    } catch { setStatus('error'); }
+  };
+  return <div className="content-page contact-page"><form className="mail-client" onSubmit={sendMessage}><label><span>To</span><input value="Porter Iverson" readOnly aria-label="To" /></label><label><span>From</span><input value={senderName} onChange={e => setSenderName(e.target.value)} placeholder="Your name" required aria-label="Your name" /></label><label><span>Email</span><input type="email" value={senderEmail} onChange={e => setSenderEmail(e.target.value)} placeholder="Your email" required aria-label="Your email" /></label><label><span>Subject</span><input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Subject" required aria-label="Subject" /></label><label className="mail-message"><span>Message</span><textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Write a message…" rows={6} required aria-label="Message" /></label><footer><p role="status" aria-live="polite">{status === 'sent' ? 'Message sent. Thanks for reaching out.' : status === 'sending' ? 'Sending…' : status === 'error' ? 'Could not send your message. Please try again.' : ' '}</p><button className="primary-button" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send'} <ArrowRight size={15}/></button></footer></form></div>;
 }

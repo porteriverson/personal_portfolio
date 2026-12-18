@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check, CirclePause, CircleStop, CircleX, Flag, Home, Plus, RotateCcw, Settings, Trophy, Users, X } from 'lucide-react';
 import { MAX_PLAYERS } from './constants/defaults';
 import type { GameSettings, GameState, PlayerPresence } from './types/game';
@@ -11,7 +11,7 @@ const SAMPLE_NAMES = ['Jamie', 'Riley', 'Sam', 'Alex', 'Jordan', 'Morgan', 'Tayl
 const HOST_ID = 'sample-host';
 
 /** DOM presentation of the original screens; the original pure game engine runs locally. */
-export default function WhoseTurn() {
+export default function WhoseTurn({ onNavigationChange }: { onNavigationChange?: (back: (() => void) | null) => void }) {
   const [view, setView] = useState<'home' | 'session'>('home');
   const [name, setName] = useState('Alex');
   const [maxPlayers, setMaxPlayers] = useState(4);
@@ -104,10 +104,26 @@ export default function WhoseTurn() {
     setGame(prev => ({ ...prev, phase: 'ended', turnStartedAt: null, isPaused: false, pausedAt: null, pauseInitiatedBy: null }));
     setSettingsOpen(false); setEndConfirm(false); setNotice('Game over. Showing completed-turn statistics.'); focusHeading();
   };
+
+  const goBack = useCallback(() => {
+    if (settingsOpen && game.phase !== 'ended') {
+      setSettingsOpen(false); requestAnimationFrame(() => settingsTrigger.current?.focus()); return;
+    } else if (endConfirm && game.phase !== 'ended') {
+      setEndConfirm(false); requestAnimationFrame(() => endTrigger.current?.focus()); return;
+    } else if (game.phase === 'playing') { setEndConfirm(true); return; }
+    else if (game.phase === 'ended') { setGame(resetGameToLobby); setSettingsOpen(false); setEndConfirm(false); }
+    else setView('home');
+    requestAnimationFrame(() => headingRef.current?.focus());
+  }, [settingsOpen, endConfirm, game.phase]);
+  useEffect(() => {
+    onNavigationChange?.(view === 'home' ? null : goBack);
+    return () => onNavigationChange?.(null);
+  }, [onNavigationChange, view, goBack]);
+
   const showSettings = settingsOpen && game.phase !== 'ended';
   const showEndConfirm = endConfirm && game.phase !== 'ended';
 
-  return <div className={`wt-app ${view === 'session' && game.phase === 'playing' && isMine ? 'wt-active' : ''}`}>
+  return <div className={`wt-app ${view === 'session' && game.phase === 'playing' && isMine ? 'wt-active' : ''}`} onKeyDown={event => { if (event.key === 'Escape' && view !== 'home') { event.preventDefault(); event.stopPropagation(); goBack(); } }}>
     <div className="wt-demo-label"><span /> Local demo · fictional players</div>
     <span className="sr-only" role="status">{notice}</span>
     <div className="wt-main" inert={showSettings || showEndConfirm}>

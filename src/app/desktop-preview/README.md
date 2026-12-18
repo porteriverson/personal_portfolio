@@ -4,10 +4,17 @@ This route is intentionally independent of the live homepage. The shared
 `hiddenChromeRoutes` setting only hides the normal navbar/footer on this route.
 
 - `Desktop.tsx`: icon launcher, window management, portfolio content.
-- `Phone.tsx`: one phone launcher containing playable Whose Turn and Third Counselor
-  previews, real-screen tours, and product overviews.
+- `Phone.tsx`: one phone launcher containing playable Whose Turn, Third Counselor,
+  and Elephrend previews, real-screen tours, and product overviews.
 - `ResumeWindow.tsx`: HTML résumé copy retained from `components/resumePage.tsx`.
+- `AgentConnect.tsx`: the “Connect your agent” desktop app, with MCP setup,
+  a copyable server URL for the current origin, and suggested questions.
 - `desktop.css`: styles scoped to this preview.
+
+The agent app has its own desktop icon and an “Agents” menu item. It uses the
+shared `/api/mcp` endpoint; `/connect` retains the classic site's instructions.
+On localhost the app shows the local endpoint and explains that hosted agents
+need a deployed HTTPS URL. See `docs/mcp.md` for server tools and deployment notes.
 
 ## Assets
 
@@ -48,9 +55,16 @@ as a demo code. Native sound, haptics, keep-awake, sharing, and device identity 
 omitted. No production client, SDK, credentials, permission requests, or network
 calls are imported into this demo. Leaving the playable preview resets it.
 
-The phone loads the playable renderers lazily. Elephrend's screenshot tour and
-the Swipe Cleaner product overview remain. Third Counselor's original screenshot
-tour is also accessible from its overview.
+The phone loads the playable renderers lazily. Elephrend and Third Counselor's
+original screenshot tours remain accessible from their overviews. Swipe Cleaner
+retains its product overview.
+
+Each demo reports its current back action to the phone header. The header arrow
+closes an open form or returns within the app; at the app's root it becomes an
+information button that opens the app overview. Escape uses the same back action.
+Whose Turn closes settings/confirmation first, asks before ending an active game,
+and returns from statistics to the lobby. Screenshot tours step backward through
+their screens before returning to the overview.
 
 ## Playable Third Counselor preview
 
@@ -78,6 +92,32 @@ The core flow supports:
 
 All state is shared inside this app preview and held in memory. Leaving the
 playable preview resets it.
+
+## Playable Elephrend preview
+
+`demos/elephrend` reconstructs the app in the browser, referencing the local
+Elephrend source at revision `b7da9ad` and the portfolio's original screenshots.
+It uses the dark navy/purple palette, contact cards, important-date countdowns,
+gift cards, Voice/Type capture modes, and central microphone tab from the app.
+All six people and their details are fictional fixtures generated relative to
+the current date.
+
+- Contacts: search, relationship filters, name sorting, add/edit, interests,
+  important dates, saved memories, and gift ideas on each contact's page.
+- Dates: upcoming occasions, today's highlight, yearly recurrence, and add/edit
+  forms linked to contacts. Contact and gift shortcuts connect the screens.
+- Record: select a contact, load an explicitly labeled sample conversation or
+  type notes, edit the text, and save a memory to that contact.
+- Ideas: search, filter by status, add/edit gifts with a price range and category,
+  mark them purchased/given, and delete with undo.
+- Settings: a short explanation of the preview and its local sample data.
+
+Forms are contained within the phone and support keyboard focus trapping,
+Escape/cancel, validation, and focus restoration. All tabs share in-memory state;
+leaving the demo resets it. This renderer imports no production services and
+does not request microphone access, speech recognition, device contacts, auth,
+or notifications. Sample conversations are predefined text, not generated or
+transcribed audio.
 
 ## Phone proportions and wallpaper
 
