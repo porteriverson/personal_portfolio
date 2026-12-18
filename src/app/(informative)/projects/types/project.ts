@@ -4,12 +4,16 @@ export interface Project {
   title: string;
   startDate: string;
   endDate?: string | "Present";
-  images: string[]; 
+  images: string[];
   description: string;
   technologies: string[];
   demoLink?: string;
+  demoLabel?: string;
+  appStoreLink?: string;
   repoLink?: string;
-  type: 'Personal' | 'Group' | 'Professional'; 
-  contributions?: string; 
+  type: 'Personal' | 'Group' | 'Professional';
+  status?: 'Live' | 'In Progress' | 'Prototype' | 'Utility';
+  featured?: boolean;
+  contributions?: string;
   video?: string;
 }
