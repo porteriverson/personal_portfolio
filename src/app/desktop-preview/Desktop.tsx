@@ -28,16 +28,17 @@ export default function Desktop() {
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [clock, setClock] = useState('');
   const [announcement, setAnnouncement] = useState('');
-  const [focusTarget, setFocusTarget] = useState<AppId | null>(null);
+  const focusTarget = useRef<AppId | null>(null);
   const windowRefs = useRef<Partial<Record<AppId, HTMLElement | null>>>({});
   const drag = useRef<{ id: AppId; x: number; y: number; startX: number; startY: number } | null>(null);
   const active = [...windows].reverse().find(w => !w.minimized)?.id;
 
   useEffect(() => {
-    if (!focusTarget) return;
-    windowRefs.current[focusTarget]?.focus({ preventScroll: true });
-    setFocusTarget(null);
-  }, [focusTarget, windows]);
+    const target = focusTarget.current;
+    if (!target) return;
+    windowRefs.current[target]?.focus({ preventScroll: true });
+    focusTarget.current = null;
+  }, [windows]);
 
   const open = (id: AppId) => {
     setWindows(prev => {
@@ -47,7 +48,7 @@ export default function Desktop() {
         : { id, minimized: false, x: Math.min(prev.length * 20, 60), y: Math.min(prev.length * 14, 42), maximized: false }];
     });
     setAnnouncement(`${titleFor(id)} opened`);
-    setFocusTarget(id);
+    focusTarget.current = id;
   };
   const front = (id: AppId) => setWindows(prev => {
     const found = prev.find(w => w.id === id);
@@ -61,23 +62,29 @@ export default function Desktop() {
     setWindows(prev => minimize ? prev.map(w => w.id === id ? { ...w, minimized: true } : w) : prev.filter(w => w.id !== id));
     setAnnouncement(`${titleFor(id)} ${minimize ? 'minimized; reopen from its desktop icon' : 'closed'}`);
     const next = [...windows].reverse().find(w => w.id !== id && !w.minimized);
-    if (next) setFocusTarget(next.id);
+    if (next) focusTarget.current = next.id;
     else requestAnimationFrame(() => document.getElementById(`shortcut-${id}`)?.focus());
   };
   useEffect(() => {
     let seen = false;
     try {
       seen = localStorage.getItem('porter-os-welcomed-v2') === 'true';
-      localStorage.setItem('porter-os-welcomed-v2', 'true');
     } catch { /* Welcome remains available from its desktop icon. */ }
+    let welcomeFrame: number | undefined;
     if (!seen) {
-      setWindows([{ id: 'welcome', minimized: false, x: 0, y: 0, maximized: false }]);
-      setFocusTarget('welcome');
+      welcomeFrame = requestAnimationFrame(() => {
+        focusTarget.current = 'welcome';
+        setWindows([{ id: 'welcome', minimized: false, x: 0, y: 0, maximized: false }]);
+        try { localStorage.setItem('porter-os-welcomed-v2', 'true'); } catch { /* Welcome can appear again next visit. */ }
+      });
     }
     const tick = () => setClock(new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
     tick();
     const timer = setInterval(tick, 30000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (welcomeFrame !== undefined) cancelAnimationFrame(welcomeFrame);
+    };
   }, []);
 
   const startDrag = (event: PointerEvent<HTMLElement>, w: WindowState) => {

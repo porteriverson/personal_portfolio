@@ -32,7 +32,6 @@ export default function WhoseTurn() {
   useEffect(() => { headingRef.current?.focus(); }, []);
   useEffect(() => {
     if (game.phase !== 'ended') return;
-    setSettingsOpen(false); setEndConfirm(false);
     requestAnimationFrame(() => headingRef.current?.focus());
   }, [game.phase]);
 
@@ -87,13 +86,13 @@ export default function WhoseTurn() {
     setGame(prev => ({ ...prev, playerOrder: roster.map(p => p.playerId), firstPlayerIndex: Math.max(0, roster.findIndex(p => p.playerId === first)) }));
     setNotice('Sample player removed.');
   };
-  const playAgain = () => { setGame(resetGameToLobby); setEndConfirm(false); setNotice('Back in the lobby.'); focusHeading(); };
+  const playAgain = () => { setGame(resetGameToLobby); setSettingsOpen(false); setEndConfirm(false); setNotice('Back in the lobby.'); focusHeading(); };
   const cancelEnd = () => { setEndConfirm(false); requestAnimationFrame(() => endTrigger.current?.focus()); };
   const closeSettings = () => { setSettingsOpen(false); requestAnimationFrame(() => settingsTrigger.current?.focus()); };
   const activeId = getActivePlayerId(game);
   const activePlayer = players.find(p => p.playerId === activeId);
   const isMine = activeId === perspective;
-  const remaining = getRemainingMs(game, now || Date.now());
+  const remaining = getRemainingMs(game, now);
   const lastMyTurn = getLastTurnForPlayer(game.turnHistory, perspective);
   const pausedBy = players.find(p => p.playerId === getPausedByPlayerId(game))?.name;
   const lastGlobalTurn = game.turnHistory.at(-1);
@@ -103,13 +102,15 @@ export default function WhoseTurn() {
   const resume = () => { setGame(prev => resumeTurn(prev)); setNow(Date.now()); };
   const finish = () => {
     setGame(prev => ({ ...prev, phase: 'ended', turnStartedAt: null, isPaused: false, pausedAt: null, pauseInitiatedBy: null }));
-    setEndConfirm(false); setNotice('Game over. Showing completed-turn statistics.'); focusHeading();
+    setSettingsOpen(false); setEndConfirm(false); setNotice('Game over. Showing completed-turn statistics.'); focusHeading();
   };
+  const showSettings = settingsOpen && game.phase !== 'ended';
+  const showEndConfirm = endConfirm && game.phase !== 'ended';
 
   return <div className={`wt-app ${view === 'session' && game.phase === 'playing' && isMine ? 'wt-active' : ''}`}>
     <div className="wt-demo-label"><span /> Local demo · fictional players</div>
     <span className="sr-only" role="status">{notice}</span>
-    <div className="wt-main" inert={settingsOpen || endConfirm}>
+    <div className="wt-main" inert={showSettings || showEndConfirm}>
     {view === 'home' ? <div className="wt-scroll wt-home">
       <h2 ref={headingRef} tabIndex={-1}>Whose Turn</h2>
       <p className="wt-subtitle">Coordinate turns and timers for game night.</p>
@@ -152,12 +153,12 @@ export default function WhoseTurn() {
     </> : <div className="wt-scroll wt-stats">
       <Trophy size={31} className="wt-trophy" /><h2 ref={headingRef} tabIndex={-1}>Game Over</h2><p className="wt-subtitle">brave otter · {game.turnHistory.length} completed turns</p>
       <div className="wt-stat-list">{stats.map(p => <article key={p.playerId}><div><h3>{p.name}</h3><span>{p.turnCount} turns · {p.autoSkipCount} skipped</span></div><dl><div><dt>Average</dt><dd>{formatDuration(p.averageTurnMs)}</dd></div><div><dt>Fastest</dt><dd>{p.fastestTurnMs === null ? '—' : formatDuration(p.fastestTurnMs)}</dd></div><div><dt>Total</dt><dd>{formatDuration(p.totalTimeMs)}</dd></div></dl></article>)}</div>
-      <div className="wt-stats-actions"><button className="wt-outline" onClick={() => { setView('home'); setGame(createInitialGameState(HOST_ID)); }}><Home size={21} />Home</button><button className="wt-primary" onClick={playAgain}><RotateCcw size={21} />Play Again</button></div>
+      <div className="wt-stats-actions"><button className="wt-outline" onClick={() => { setView('home'); setGame(createInitialGameState(HOST_ID)); setSettingsOpen(false); setEndConfirm(false); }}><Home size={21} />Home</button><button className="wt-primary" onClick={playAgain}><RotateCcw size={21} />Play Again</button></div>
       <p className="wt-footnote">Statistics include completed turns. Everything resets when you leave this app preview.</p>
     </div>}
     </div>
-    {settingsOpen && <div className="wt-sheet" role="region" aria-label="Current game settings" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSettings(); } }}><div className="wt-sheet-header"><h3>Game Settings</h3><button onClick={closeSettings} autoFocus aria-label="Close game settings"><X size={21} /></button></div><div className="wt-scroll"><p className="wt-hint">Current game settings. Return to the lobby after this game to change them.</p><GameSettingsPanel value={game.settings} onChange={updateSettings} readOnly /><button className="wt-primary" onClick={closeSettings}>Back to game</button></div></div>}
-    {endConfirm && <div className="wt-sheet wt-end-confirm" role="region" aria-label="End sample game" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEnd(); } }}><Flag size={30} /><h3>End this game?</h3><p>See the stats for completed turns, or keep playing with your sample group.</p><button className="wt-primary" onClick={finish} autoFocus>End game &amp; see stats</button><button className="wt-outline" onClick={cancelEnd}>Keep playing</button></div>}
+    {showSettings && <div className="wt-sheet" role="region" aria-label="Current game settings" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSettings(); } }}><div className="wt-sheet-header"><h3>Game Settings</h3><button onClick={closeSettings} autoFocus aria-label="Close game settings"><X size={21} /></button></div><div className="wt-scroll"><p className="wt-hint">Current game settings. Return to the lobby after this game to change them.</p><GameSettingsPanel value={game.settings} onChange={updateSettings} readOnly /><button className="wt-primary" onClick={closeSettings}>Back to game</button></div></div>}
+    {showEndConfirm && <div className="wt-sheet wt-end-confirm" role="region" aria-label="End sample game" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEnd(); } }}><Flag size={30} /><h3>End this game?</h3><p>See the stats for completed turns, or keep playing with your sample group.</p><button className="wt-primary" onClick={finish} autoFocus>End game &amp; see stats</button><button className="wt-outline" onClick={cancelEnd}>Keep playing</button></div>}
   </div>;
 }
 
