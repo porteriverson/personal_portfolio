@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { Project } from '../types/project';
 import { formatProjectTimeframe } from '../utils/projectDates';
@@ -11,23 +11,29 @@ interface ProjectModalProps {
 }
 
 const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  useEffect(() => {
-    if (!project) return;
-    setCurrentImageIndex(0);
-  }, [project]);
+  const [imageSelection, setImageSelection] = useState<{
+    projectId: number;
+    imageIndex: number;
+  } | null>(null);
 
   if (!project) return null;
 
+  const currentImageIndex =
+    imageSelection?.projectId === project.id ? imageSelection.imageIndex : 0;
   const timeframe = formatProjectTimeframe(project);
 
   const nextImage = () => {
-    setCurrentImageIndex((prevIndex) => (prevIndex + 1) % project.images.length);
+    setImageSelection({
+      projectId: project.id,
+      imageIndex: (currentImageIndex + 1) % project.images.length,
+    });
   };
 
   const prevImage = () => {
-    setCurrentImageIndex((prevIndex) => (prevIndex - 1 + project.images.length) % project.images.length);
+    setImageSelection({
+      projectId: project.id,
+      imageIndex: (currentImageIndex - 1 + project.images.length) % project.images.length,
+    });
   };
 
   const showNavigationButtons = project.images.length > 1;
@@ -35,8 +41,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
     project.demoLink && project.demoLink !== '#'
       ? project.demoLink
       : undefined;
+  const appStoreLink = project.appStoreLink || undefined;
   const videoLink = project.video || undefined;
-  const hasProjectLinks = Boolean(demoLink || videoLink || project.repoLink);
+  const hasProjectLinks = Boolean(
+    demoLink || appStoreLink || videoLink || project.repoLink,
+  );
 
   return (
     // Modal Overlay
@@ -184,6 +193,16 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
                   {demoLink
                     ? project.demoLabel || 'Live Demo'
                     : 'Recorded Demo'}
+                </a>
+              )}
+              {appStoreLink && (
+                <a
+                  href={appStoreLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 rounded-full bg-[#202525] px-6 py-3 text-center font-semibold text-white transition-colors duration-200 hover:bg-opacity-80"
+                >
+                  Download on the App Store
                 </a>
               )}
               {project.repoLink && (

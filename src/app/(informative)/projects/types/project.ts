@@ -9,6 +9,7 @@ export interface Project {
   technologies: string[];
   demoLink?: string;
   demoLabel?: string;
+  appStoreLink?: string;
   repoLink?: string;
   type: 'Personal' | 'Group' | 'Professional';
   status?: 'Live' | 'In Progress' | 'Prototype' | 'Utility';
