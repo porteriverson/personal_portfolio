@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { Project } from '../types/project';
 import { formatProjectTimeframe } from '../utils/projectDates';
@@ -11,23 +11,29 @@ interface ProjectModalProps {
 }
 
 const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  useEffect(() => {
-    if (!project) return;
-    setCurrentImageIndex(0);
-  }, [project]);
+  const [imageSelection, setImageSelection] = useState<{
+    projectId: number;
+    imageIndex: number;
+  } | null>(null);
 
   if (!project) return null;
 
+  const currentImageIndex =
+    imageSelection?.projectId === project.id ? imageSelection.imageIndex : 0;
   const timeframe = formatProjectTimeframe(project);
 
   const nextImage = () => {
-    setCurrentImageIndex((prevIndex) => (prevIndex + 1) % project.images.length);
+    setImageSelection({
+      projectId: project.id,
+      imageIndex: (currentImageIndex + 1) % project.images.length,
+    });
   };
 
   const prevImage = () => {
-    setCurrentImageIndex((prevIndex) => (prevIndex - 1 + project.images.length) % project.images.length);
+    setImageSelection({
+      projectId: project.id,
+      imageIndex: (currentImageIndex - 1 + project.images.length) % project.images.length,
+    });
   };
 
   const showNavigationButtons = project.images.length > 1;
