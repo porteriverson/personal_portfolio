@@ -5,6 +5,7 @@ const rawProjectsData: Project[] = [
   {
     id: 16,
     title: "Third Counselor",
+    status: "Live",
     images: ["/desktop-preview/counselor-01.webp"],
     description: "Keep track of people, plan visits, log interactions, and remember who needs a follow-up.",
     technologies: ["React Native"],
@@ -14,6 +15,7 @@ const rawProjectsData: Project[] = [
   {
     id: 17,
     title: "Whose Turn",
+    status: "Complete",
     images: ["/projects/whose-turn.svg"],
     description: "A lightweight mobile app for in-person board, card, and party games. One person hosts, others join with a short two-word code, and each phone lights up green when it’s that player’s turn.",
     technologies: ["TypeScript", "Supabase"],
@@ -23,6 +25,7 @@ const rawProjectsData: Project[] = [
   {
     id: 1,
     title: "EE Tutors",
+    status: "Complete",
     startDate: "2025-07-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/EE-Tests.png",
@@ -44,6 +47,7 @@ const rawProjectsData: Project[] = [
   {
     id: 2,
     title: "Tiffany's Tours",
+    status: "Complete",
     startDate: "2025-06-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/TT-Home.png",
@@ -64,6 +68,7 @@ const rawProjectsData: Project[] = [
   {
     id: 3,
     title: "Doughney's",
+    status: "Live",
     startDate: "2025-05-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/Doughneys-Home.png",
@@ -82,6 +87,7 @@ const rawProjectsData: Project[] = [
   {
     id: 4,
     title: "CineNiche",
+    status: "Complete",
     startDate: "2025-04-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/CN-Home.png",
@@ -110,6 +116,7 @@ const rawProjectsData: Project[] = [
   {
     id: 6,
     title: "Turtle Shelter Project",
+    status: "Complete",
     startDate: "2024-12-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/TS-Home.png",
@@ -152,13 +159,14 @@ const rawProjectsData: Project[] = [
     demoLabel: "Visit Website",
     appStoreLink: "https://apps.apple.com/us/app/elephrend/id6758808966",
     type: "Personal",
-    status: "Live",
+    status: "Complete",
     contributions:
       "Designed and built the iOS app, App Store release workflow, privacy-first local data model, voice capture experience, product analytics, subscriptions, and marketing website.",
   },
   {
     id: 8,
     title: "Cureo Health",
+    status: "Live",
     startDate: "2026-01-01",
     endDate: "2026-06-01",
     images: [
@@ -194,13 +202,14 @@ const rawProjectsData: Project[] = [
     // video: "",
     // repoLink: "",
     type: "Personal",
-    status: "Utility",
+    status: "Complete",
     featured: false,
     contributions: "",
   },
   {
     id: 10,
     title: "Heyits",
+    status: "Complete",
     startDate: "2026-02-28",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/heyits-1.png",
@@ -238,7 +247,7 @@ const rawProjectsData: Project[] = [
     technologies: ["Python", "Scikit-learn", "Pandas", "Parquet", "FotMob API"],
     repoLink: "https://github.com/porteriverson/match-predictor",
     type: "Personal",
-    status: "In Progress",
+    status: "Live",
     contributions:
       "Built the data synchronization, feature engineering, prematch snapshotting, model training, and weekly prediction workflow while keeping API requests cacheable and reproducible.",
   },
@@ -260,7 +269,7 @@ const rawProjectsData: Project[] = [
     demoLink: "https://side-quest-society.vercel.app",
     demoLabel: "Visit Website",
     type: "Personal",
-    status: "Live",
+    status: "Complete",
     contributions:
       "Built the responsive product experience, guest and authenticated progress, organization access-code entitlements, seat limits, and a SCORM 1.2 packaging workflow.",
   },
@@ -282,7 +291,7 @@ const rawProjectsData: Project[] = [
     ],
     repoLink: "https://github.com/porteriverson/Kate-media",
     type: "Professional",
-    status: "In Progress",
+    status: "Live",
     contributions:
       "Created an editable content system, click-to-load video portfolio, accessible marketing pages, authenticated admin tools, and integrations for invoicing and contracts.",
   },
@@ -296,7 +305,7 @@ const rawProjectsData: Project[] = [
     technologies: ["React Native", "Expo", "TypeScript", "NativeWind", "Jest"],
     repoLink: "https://github.com/porteriverson/swipe-cleaner",
     type: "Personal",
-    status: "Prototype",
+    status: "Complete",
     contributions:
       "Built a review-first deletion flow with explicit confirmation, permission-aware media access, contact restore backups, accessibility support, and no backend or tracking SDKs.",
   },
@@ -310,7 +319,7 @@ const rawProjectsData: Project[] = [
     technologies: ["Python", "Pandas", "REST API", "Data Analysis"],
     repoLink: "https://github.com/porteriverson/house-searching",
     type: "Personal",
-    status: "Utility",
+    status: "Complete",
     featured: false,
     contributions:
       "Implemented API ingestion, defensive response parsing, scoring rules, ranking, CSV export, and a concise command-line summary of the strongest matches.",

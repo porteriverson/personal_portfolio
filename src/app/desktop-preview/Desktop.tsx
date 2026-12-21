@@ -18,7 +18,7 @@ import { journey } from '@/content/journey';
 import { introduction } from '@/content/profile';
 import './desktop.css';
 
-type AppId = 'welcome' | 'about' | 'projects' | 'resume' | 'apps' | 'contact' | 'agent' | 'blog';
+type AppId = 'welcome' | 'about' | 'projects' | 'project-detail' | 'resume' | 'apps' | 'contact' | 'agent' | 'blog';
 type WindowState = { id: AppId; minimized: boolean; x: number; y: number; maximized: boolean; width?: number; height?: number };
 const resizeCorners = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
 type ResizeCorner = (typeof resizeCorners)[number];
@@ -33,7 +33,7 @@ const shortcuts = [
   { id: 'contact', name: 'Contact', icon: Mail, color: 'blue' },
   { id: 'agent', name: 'Connect your agent', icon: Bot, color: 'yellow' },
 ] as const;
-const titleFor = (id: AppId) => id === 'about' ? 'My Journey' : id === 'contact' ? 'New message' : shortcuts.find(s => s.id === id)!.name;
+const titleFor = (id: AppId) => id === 'about' ? 'My Journey' : id === 'contact' ? 'New message' : id === 'project-detail' ? 'Project' : shortcuts.find(s => s.id === id)!.name;
 const menuLabelFor = (id: AppId) => id === 'about' ? 'About' : id === 'projects' ? 'Files' : id === 'apps' ? 'Apps' : id === 'agent' ? 'Agents' : shortcuts.find(s => s.id === id)!.name;
 
 export default function Desktop({ posts }: { posts: BlogPost[] }) {
@@ -41,6 +41,7 @@ export default function Desktop({ posts }: { posts: BlogPost[] }) {
   const [clock, setClock] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const [openMenu, setOpenMenu] = useState<'porter' | 'files' | null>(null);
+  const [openedProject, setOpenedProject] = useState<Project | null>(null);
   const focusTarget = useRef<AppId | null>(null);
   const windowRefs = useRef<Partial<Record<AppId, HTMLElement | null>>>({});
   const drag = useRef<{ id: AppId; x: number; y: number; startX: number; startY: number } | null>(null);
@@ -59,10 +60,14 @@ export default function Desktop({ posts }: { posts: BlogPost[] }) {
       const existing = prev.find(w => w.id === id);
       return [...prev.filter(w => w.id !== id), existing
         ? { ...existing, minimized: false }
-        : { id, minimized: false, x: Math.min(prev.length * 20, 60), y: Math.min(prev.length * 14, 42), maximized: false }];
+        : { id, minimized: false, x: Math.min(prev.length * 20, 60), y: Math.min(prev.length * 14, 42), maximized: false, width: id === 'project-detail' ? 760 : undefined, height: id === 'project-detail' ? 660 : undefined }];
     });
     setAnnouncement(`${titleFor(id)} opened`);
     focusTarget.current = id;
+  };
+  const openProject = (project: Project) => {
+    setOpenedProject(project);
+    open('project-detail');
   };
   const front = (id: AppId) => setWindows(prev => {
     const found = prev.find(w => w.id === id);
@@ -73,11 +78,12 @@ export default function Desktop({ posts }: { posts: BlogPost[] }) {
     requestAnimationFrame(() => document.getElementById('desktop-home')?.focus());
   };
   const dismiss = (id: AppId, minimize = false) => {
+    if (id === 'project-detail' && !minimize) setOpenedProject(null);
     setWindows(prev => minimize ? prev.map(w => w.id === id ? { ...w, minimized: true } : w) : prev.filter(w => w.id !== id));
     setAnnouncement(`${titleFor(id)} ${minimize ? 'minimized; reopen from its desktop icon' : 'closed'}`);
     const next = [...windows].reverse().find(w => w.id !== id && !w.minimized);
     if (next) focusTarget.current = next.id;
-    else requestAnimationFrame(() => document.getElementById(`shortcut-${id}`)?.focus());
+    else requestAnimationFrame(() => document.getElementById(`shortcut-${id === 'project-detail' ? 'projects' : id}`)?.focus());
   };
   useEffect(() => {
     let seen = false;
@@ -198,23 +204,23 @@ export default function Desktop({ posts }: { posts: BlogPost[] }) {
       {windows.map((w, index) => <section
         key={w.id} hidden={w.minimized}
         ref={node => { windowRefs.current[w.id] = node; }}
-        tabIndex={-1} role="region" aria-label={`${titleFor(w.id)} window`}
-        className={`desktop-window ${w.id === 'welcome' ? 'welcome-window' : ''} ${w.id === 'apps' ? 'phone-window' : ''} ${w.maximized ? 'is-maximized' : ''} ${active === w.id ? 'is-active' : ''}`}
+        tabIndex={-1} role="region" aria-label={`${w.id === 'project-detail' ? openedProject?.title ?? 'Project' : titleFor(w.id)} window`}
+        className={`desktop-window ${w.id === 'welcome' ? 'welcome-window' : ''} ${w.id === 'apps' ? 'phone-window' : ''} ${w.id === 'project-detail' ? 'project-detail-window' : ''} ${w.maximized ? 'is-maximized' : ''} ${active === w.id ? 'is-active' : ''}`}
         style={{ '--window-x': `${w.x}px`, '--window-y': `${w.y}px`, '--window-width': w.width ? `${w.width}px` : undefined, '--window-height': w.height ? `${w.height}px` : undefined, zIndex: 100 + index } as CSSProperties}
         onPointerDownCapture={() => front(w.id)} onFocusCapture={() => front(w.id)}
         onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); dismiss(w.id); } }}
       >
         <header className="window-titlebar" onPointerDown={e => startDrag(e, w)} onPointerMove={moveDrag} onPointerUp={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
           <div className="window-controls">
-            <button className="control-close" aria-label={`Close ${titleFor(w.id)}`} onClick={() => dismiss(w.id)}><X size={12} /></button>
-            <button className="control-minimize" aria-label={`Minimize ${titleFor(w.id)}`} onClick={() => dismiss(w.id, true)}><Minus size={12} /></button>
-            <button className="control-maximize" aria-label={`${w.maximized ? 'Restore' : 'Maximize'} ${titleFor(w.id)}`} onClick={() => setWindows(prev => prev.map(item => item.id === w.id ? { ...item, maximized: !item.maximized, x: 0, y: 0 } : item))}><Maximize2 size={10} /></button>
+            <button className="control-close" aria-label={`Close ${w.id === 'project-detail' ? openedProject?.title ?? 'Project' : titleFor(w.id)}`} onClick={() => dismiss(w.id)}><X size={12} /></button>
+            <button className="control-minimize" aria-label={`Minimize ${w.id === 'project-detail' ? openedProject?.title ?? 'Project' : titleFor(w.id)}`} onClick={() => dismiss(w.id, true)}><Minus size={12} /></button>
+            <button className="control-maximize" aria-label={`${w.maximized ? 'Restore' : 'Maximize'} ${w.id === 'project-detail' ? openedProject?.title ?? 'Project' : titleFor(w.id)}`} onClick={() => setWindows(prev => prev.map(item => item.id === w.id ? { ...item, maximized: !item.maximized, x: 0, y: 0 } : item))}><Maximize2 size={10} /></button>
           </div>
-          <span className="window-title">{titleFor(w.id)}</span>
+          <span className="window-title">{w.id === 'project-detail' ? openedProject?.title ?? 'Project' : titleFor(w.id)}</span>
           <button className="window-home" onClick={showDesktop} aria-label="Show desktop" title="Show desktop"><Grid2X2 size={15} /></button>
         </header>
         <div className="window-content">
-          {w.id === 'welcome' ? <Welcome open={open} /> : w.id === 'about' ? <About open={open} /> : w.id === 'projects' ? <Projects /> : w.id === 'blog' ? <BlogWindow posts={posts} /> : w.id === 'resume' ? <ResumeWindow onContact={() => open('contact')} /> : w.id === 'contact' ? <Contact /> : w.id === 'agent' ? <AgentConnect desktop onContact={() => open('contact')} /> : <Phone />}
+          {w.id === 'welcome' ? <Welcome open={open} /> : w.id === 'about' ? <About open={open} /> : w.id === 'projects' ? <Projects openApp={open} openProject={openProject} /> : w.id === 'project-detail' ? openedProject ? <ProjectDetailWindow project={openedProject} /> : null : w.id === 'blog' ? <BlogWindow posts={posts} /> : w.id === 'resume' ? <ResumeWindow onContact={() => open('contact')} /> : w.id === 'contact' ? <Contact /> : w.id === 'agent' ? <AgentConnect desktop onContact={() => open('contact')} /> : <Phone />}
         </div>
         {!w.maximized && w.id !== 'apps' && resizeCorners.map(corner => <button key={corner} className={`resize-handle resize-${corner}`} aria-label={`Resize ${titleFor(w.id)} window from ${corner}`} onPointerDown={event => startResize(event, w, corner)} onPointerMove={moveResize} onPointerUp={() => { resizeDrag.current = null; }} onLostPointerCapture={() => { resizeDrag.current = null; }} />)}
       </section>)}
@@ -230,29 +236,33 @@ function About({ open }: { open: (id: AppId) => void }) {
   return <div className="content-page"><h2>My Journey</h2><div className="moments">{journey.map(moment => <article key={moment.id}><Image src={moment.imageUrl!} alt={moment.title} width={170} height={140}/><div><span className="eyebrow">{moment.dateTime}</span><h3>{moment.title}</h3><p>{moment.description}</p></div></article>)}</div><button className="primary-button" onClick={() => open('contact')}>Contact me <ArrowRight size={16}/></button></div>;
 }
 
-function Projects() {
+function Projects({ openApp, openProject }: { openApp: (id: AppId) => void; openProject: (project: Project) => void }) {
   const [filter, setFilter] = useState<'All' | Project['type']>('All');
-  const [selected, setSelected] = useState<Project | null>(null);
-  const [imageIndex, setImageIndex] = useState(0);
   const filtered = projectsData.filter(project => filter === 'All' || project.type === filter);
   const filters = ['All', 'Personal', 'Professional', 'Group'] as const;
 
   return <div className="desktop-file-explorer">
-    <aside className="project-folders" aria-label="Project folders">
-      <p className="folder-label"><FolderOpen size={15}/> Folders</p>
-      <nav aria-label="Filter projects by category">
-        {filters.map(folder => <button key={folder} aria-pressed={filter === folder} onClick={() => setFilter(folder)}>
-          {folder === 'All' ? <Layers3 size={16}/> : folder === 'Personal' ? <UserRound size={16}/> : folder === 'Professional' ? <BriefcaseBusiness size={16}/> : <Users size={16}/>}
-          <span>{folder === 'All' ? 'All projects' : folder}</span><small>{folder === 'All' ? projectsData.length : projectsData.filter(project => project.type === folder).length}</small>
-        </button>)}
-      </nav>
-      <p className="folder-tip">Select a file to open its project window.</p>
+    <aside className="project-folders" aria-label="File explorer navigation">
+      <section aria-labelledby="folder-heading"><p id="folder-heading" className="folder-label"><FolderOpen size={15}/> Folders</p>
+        <nav aria-label="Filter projects by category">
+          {filters.map(folder => <button key={folder} aria-pressed={filter === folder} onClick={() => setFilter(folder)}>
+            {folder === 'All' ? <Layers3 size={16}/> : folder === 'Personal' ? <UserRound size={16}/> : folder === 'Professional' ? <BriefcaseBusiness size={16}/> : <Users size={16}/>}
+            <span>{folder === 'All' ? 'All projects' : folder}</span><small>{folder === 'All' ? projectsData.length : projectsData.filter(project => project.type === folder).length}</small>
+          </button>)}
+        </nav>
+      </section>
+      <section className="desktop-folder-section" aria-labelledby="desktop-folder-heading"><p id="desktop-folder-heading" className="folder-label"><Home size={15}/> Desktop</p>
+        <nav aria-label="Open desktop apps">
+          {shortcuts.map(({ id, name, icon: Icon }) => <button key={id} onClick={() => openApp(id)} aria-label={`Open ${name}`}><Icon size={16}/><span>{name}</span></button>)}
+        </nav>
+      </section>
+      <p className="folder-tip">Open a project or desktop app from here.</p>
     </aside>
     <section className="project-file-list" aria-label="Projects">
       <header className="file-list-heading"><span><FolderOpen size={15}/> Projects <b>/</b> {filter === 'All' ? 'All projects' : filter}</span><small>{filtered.length} items</small></header>
       <div className="file-list-columns"><span><Code2 size={14}/> Name</span><span>Category</span><span>Status</span><span><CalendarDays size={14}/> Dates</span></div>
       <div className="file-list-rows">
-        {filtered.map(project => <button key={project.id} className="project-file-row" onClick={() => { setSelected(project); setImageIndex(0); }} aria-label={`Open ${project.title}`}>
+        {filtered.map(project => <button key={project.id} className="project-file-row" onClick={() => openProject(project)} aria-label={`Open ${project.title}`}>
           <span className="file-project-name"><span className="file-project-icon"><Code2 size={17}/></span><span><strong>{project.title}</strong><small>{project.type} · {formatProjectTimeframe(project)}</small></span></span>
           <span className="file-category">{project.type}</span>
           <span className="file-status">{project.status ? <i className={`status-${project.status.toLowerCase().replace(' ', '-')}`}>{project.status}</i> : '—'}</span>
@@ -262,15 +272,14 @@ function Projects() {
       </div>
       <footer className="file-list-footer">Showing {filtered.length} of {projectsData.length} projects</footer>
     </section>
-    {selected && <div className="project-file-backdrop" role="presentation">
-      <section className="project-file-window" role="dialog" aria-modal="true" aria-labelledby="project-file-title" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setSelected(null); } }}>
-        <header className="project-file-titlebar"><span className="project-window-lights" aria-hidden="true"><i/><i/><i/></span><span className="project-window-caption">Project file — {selected.title}</span><button onClick={() => setSelected(null)} aria-label="Close project window">Close ×</button></header>
-        <div className="project-file-content">
-          <div className="project-file-preview"><Image src={selected.images[imageIndex]} alt={`${selected.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/>{selected.images.length > 1 && <div className="project-preview-controls"><button onClick={() => setImageIndex(index => (index - 1 + selected.images.length) % selected.images.length)} aria-label="Previous image">‹</button><span>{imageIndex + 1} / {selected.images.length}</span><button onClick={() => setImageIndex(index => (index + 1) % selected.images.length)} aria-label="Next image">›</button></div>}</div>
-          <div className="project-file-copy"><span className="eyebrow">{selected.type} / {formatProjectTimeframe(selected)}</span><h2 id="project-file-title">{selected.title}</h2><p>{selected.description}</p>{selected.contributions && <><h3>{selected.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{selected.contributions}</p></>}<h3>Technologies</h3><div className="tech-tags">{selected.technologies.map(technology => <span key={technology}>{technology}</span>)}</div><div className="project-links">{selected.demoLink && selected.demoLink !== '#' && <a className="primary-button" href={selected.demoLink} target="_blank" rel="noopener noreferrer">{selected.demoLabel || 'Open live site'} <ExternalLink size={15}/></a>}{selected.appStoreLink && <a className="secondary-button" href={selected.appStoreLink} target="_blank" rel="noopener noreferrer">View on App Store</a>}{selected.video && <a className="secondary-button" href={selected.video} target="_blank" rel="noopener noreferrer">Recorded demo</a>}{selected.repoLink && selected.repoLink !== '#' && <a className="secondary-button" href={selected.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>
-        </div>
-      </section>
-    </div>}
+  </div>;
+}
+
+function ProjectDetailWindow({ project }: { project: Project }) {
+  const [imageIndex, setImageIndex] = useState(0);
+  return <div className="desktop-project-detail">
+    <div className="desktop-project-preview"><Image src={project.images[imageIndex]} alt={`${project.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/>{project.images.length > 1 && <div className="project-preview-controls"><button onClick={() => setImageIndex(index => (index - 1 + project.images.length) % project.images.length)} aria-label="Previous image">‹</button><span>{imageIndex + 1} / {project.images.length}</span><button onClick={() => setImageIndex(index => (index + 1) % project.images.length)} aria-label="Next image">›</button></div>}</div>
+    <div className="project-file-copy"><span className="eyebrow">{project.type} / {formatProjectTimeframe(project)}</span><h2>{project.title}</h2><p>{project.description}</p>{project.contributions && <><h3>{project.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{project.contributions}</p></>}<h3>Technologies</h3><div className="tech-tags">{project.technologies.map(technology => <span key={technology}>{technology}</span>)}</div><div className="project-links">{project.demoLink && project.demoLink !== '#' && <a className="primary-button" href={project.demoLink} target="_blank" rel="noopener noreferrer">{project.demoLabel || 'Open live site'} <ExternalLink size={15}/></a>}{project.appStoreLink && <a className="secondary-button" href={project.appStoreLink} target="_blank" rel="noopener noreferrer">View on App Store</a>}{project.video && <a className="secondary-button" href={project.video} target="_blank" rel="noopener noreferrer">Recorded demo</a>}{project.repoLink && project.repoLink !== '#' && <a className="secondary-button" href={project.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>
   </div>;
 }
 

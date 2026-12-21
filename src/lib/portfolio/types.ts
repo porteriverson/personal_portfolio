@@ -13,7 +13,7 @@ export interface Project {
   repoLink?: string;
   type: 'Personal' | 'Group' | 'Professional';
   tags?: string[];
-  status?: 'Live' | 'In Progress' | 'Prototype' | 'Utility';
+  status?: 'Live' | 'In Progress' | 'Complete' | 'Prototype' | 'Utility';
   featured?: boolean;
   contributions?: string;
   video?: string;
