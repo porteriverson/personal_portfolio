@@ -1,5 +1,6 @@
-import { projectsData } from '@/app/(informative)/projects/data/projectData';
-import { experience, profile } from './profile';
+import { projectsData } from '@/content/projects';
+import { experience, profile } from '@/content/profile';
+import { getPublishedPosts } from './blog';
 
 const publicLink = (value?: string) => value?.startsWith('https://') ? value : null;
 
@@ -12,7 +13,7 @@ export const projects = projectsData.map((project) => ({
   technologies: project.technologies,
   type: project.type,
   statusAsPublished: project.status ?? null,
-  startDate: project.startDate,
+  startDate: project.startDate ?? null,
   endDateAsPublished: project.endDate ?? null,
   porterContributions: project.contributions?.trim() || null,
   links: {
@@ -55,6 +56,7 @@ export function searchPortfolio(query: string, limit = 5) {
   const entries = [
     { kind: 'profile', id: 'profile', title: profile.name, data: profile, sourceUrl: profile.sourceUrl },
     ...experience.map((item) => ({ kind: 'experience', id: item.id, title: item.title, data: item, sourceUrl: item.sourceUrl })),
+    ...getPublishedPosts().map((item) => ({ kind: 'article', id: item.slug, title: item.title, data: item, sourceUrl: item.sourceUrl })),
     ...projects.map((item) => ({ kind: 'project', id: item.id, title: item.title, data: item, sourceUrl: item.sourceUrl })),
   ];
   return entries

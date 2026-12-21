@@ -13,7 +13,7 @@ const rpc = (method, params = {}, id = 1) => JSON.stringify({ jsonrpc: '2.0', id
 try {
   await client.connect(transport);
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_experience', 'get_profile', 'get_project', 'search_portfolio', 'search_projects']);
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_experience', 'get_post', 'get_profile', 'get_project', 'search_portfolio', 'search_posts', 'search_projects']);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
 
   const call = async (name, args = {}) => {
@@ -28,6 +28,11 @@ try {
   const mobile = await call('search_projects', { technology: 'React Native' });
   assert.ok(mobile.projects.some((project) => project.title === 'Elephrend'));
   assert.ok(mobile.projects.every((project) => project.technologies.includes('React Native')));
+  const counselor = await call('get_project', { id: 'Third Counselor' });
+  assert.equal(counselor.project.startDate, null);
+  const posts = await call('search_posts');
+  assert.ok(posts.posts.every(post => !('body' in post)));
+  assert.ok((await client.callTool({ name: 'get_post', arguments: { slug: '_template' } })).isError);
   const groups = await call('search_projects', { type: 'Group', limit: 10 });
   assert.ok(groups.projects.length > 0);
   assert.ok(groups.projects.every((project) => project.type === 'Group'));
@@ -75,7 +80,7 @@ try {
     body: new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode('x'.repeat(17 * 1024))); controller.close(); } }),
   });
   assert.equal(chunked.status, 413);
-  console.log('MCP SDK connection, five tools, evidence, validation, origin/host checks, and body limits passed.');
+  console.log('MCP SDK connection, seven tools, evidence, validation, origin/host checks, and body limits passed.');
 } finally {
   await client.close();
 }

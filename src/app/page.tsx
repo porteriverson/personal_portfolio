@@ -1,4 +1,5 @@
 import React from "react";
+import { introduction } from "@/content/profile";
 import { FolderOpen, FileText, User } from "lucide-react";
 import Image from "next/image";
 
@@ -16,9 +17,7 @@ const HomePage: React.FC = () => {
               <span className="text-[#ed7b49]">Porter</span>.
             </h1>
             <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto md:mx-0">
-              I am a student at BYU getting a masters degree in Information
-              Systems Management. I am fascinated by the potential of technology
-              to solve problems and improve lives.
+              {introduction.text}
             </p>
             {/* Scannable list of links */}
             <ul className="mt-6 text-gray-400 text-lg md:text-xl space-y-2 ">

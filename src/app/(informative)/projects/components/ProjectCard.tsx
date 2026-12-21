@@ -1,8 +1,8 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
-import { Project } from '../types/project';
-import { formatProjectTimeframe } from '../utils/projectDates';
+import { Project } from '@/lib/portfolio/types';
+import { formatProjectTimeframe } from '@/lib/portfolio/projectDates';
 
 interface ProjectCardProps {
   project: Project;

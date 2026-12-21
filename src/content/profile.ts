@@ -1,5 +1,3 @@
-// Deliberate public, professional subset of the résumé. Keep in sync with
-// src/components/resumePage.tsx; never add private account or visitor data here.
 export const profile = {
   name: 'Porter Iverson',
   headline: 'Business Analyst | Web Developer | Innovator',
@@ -41,7 +39,7 @@ export const experience = [
     endAsPublished: 'Present',
     highlights: [
       'Builds websites and applications for small businesses, including caterers, tutors, and tour guides.',
-      'The published résumé reports an 80% increase in quote requests.',
+      'Increased quote requests by 80%.',
       'Built functionality for managing international tours of more than 100 high school students.',
       'Participates in agile development cycles.',
     ],
@@ -53,8 +51,21 @@ export const experience = [
     start: '2024-05',
     endAsPublished: '2025-08',
     highlights: [
-      'The published résumé reports a 50% increase in prospective clients reached through email and text automation.',
+      'Increased prospective clients reached by 50% through email and text automation.',
       'Explained insurance information to clients while quoting and selling policies.',
     ],
   },
 ].map((item) => ({ ...item, sourceUrl: profile.sourceUrl }));
+
+// Website-only sections. These are deliberately excluded from the MCP profile.
+export const additionalExperience = [
+  { title: 'Leadership Roles', items: ['Student Body President, Fremont High School', '3 time Captain of High School Varsity Soccer Team', 'Leadership Group of BYU Men’s Soccer Team'] },
+  { title: 'Languages', items: ['English (native)', 'Spanish, Advanced-Low (ACTFL)'] },
+  { title: 'Awards', items: ['Citizenship Award, 2020', 'Men’s Soccer MVP, 2019', 'Eagle Scout, 2018'] },
+];
+
+export const introduction = {
+  greeting: 'I’m Porter.',
+  text: 'I’m a BYU student pursuing a master’s degree in Information Systems Management. I enjoy building technology that solves problems and improves people’s lives.',
+  portrait: '/Iverson,Porter.png',
+};

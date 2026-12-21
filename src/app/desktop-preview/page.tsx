@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Desktop from './Desktop';
+import { getPublishedPosts } from '@/lib/portfolio/blog';
 
 export const metadata: Metadata = {
   title: 'Porter OS · Desktop Preview',
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function DesktopPreview() {
-  return <Desktop />;
+  return <Desktop posts={getPublishedPosts()} />;
 }

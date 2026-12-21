@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Project } from './types/project';
-import { projectsData } from './data/projectData';
+import { Project } from '@/lib/portfolio/types';
+import { projectsData } from '@/content/projects';
 import ProjectCard from './components/ProjectCard';
 import ProjectModal from './components/ProjectModal';
 

@@ -82,7 +82,7 @@ const SiteFooter = () => {
             </a>
             <a
               href={siteContactLinks.resume}
-              download="Porter_Iverson_Resume_2025.pdf"
+              download="Porter_Iverson_Resume.pdf"
               className="inline-flex items-center gap-2 rounded-full border border-[#2a2f2f] px-3 py-2 text-sm text-gray-300 transition-colors duration-300 hover:border-[#ed7b49] hover:text-white"
             >
               <Download size={16} />

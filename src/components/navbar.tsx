@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FolderOpen, FileText, User, Home, Menu, X } from 'lucide-react';
+import { FolderOpen, FileText, User, Home, Menu, X, BookOpen } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image'; // Import the Image component
 import { hiddenChromeRoutes, siteNavLinks } from './siteConfig';
@@ -19,6 +19,8 @@ const Navbar = () => {
         ? Home
         : link.name === 'Projects'
           ? FolderOpen
+          : link.name === 'Blog'
+            ? BookOpen
           : link.name === 'Resume'
             ? FileText
             : User,
@@ -70,7 +72,7 @@ const Navbar = () => {
         <div className="hidden md:flex space-x-8">
           {navLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = pathname === link.href;
+            const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(`${link.href}/`));
             return (
               <a
                 key={link.name}
@@ -100,7 +102,7 @@ const Navbar = () => {
         <div className="flex flex-col p-4 space-y-2">
           {navLinks.map((link) => {
             const Icon = link.icon;
-            const isActive = pathname === link.href;
+            const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(`${link.href}/`));
             return (
               <a
                 key={link.name}

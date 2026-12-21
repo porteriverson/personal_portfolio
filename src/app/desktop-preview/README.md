@@ -3,11 +3,11 @@
 This route is intentionally independent of the live homepage. The shared
 `hiddenChromeRoutes` setting only hides the normal navbar/footer on this route.
 
-- `Desktop.tsx`: icon launcher, window management, portfolio content.
+- `Desktop.tsx`: icon launcher and window management; portfolio content is imported from `src/content`.
 - `Phone.tsx`: one phone launcher containing playable Whose Turn, Third Counselor,
   and Elephrend previews, real-screen tours, and product overviews.
-- `ResumeWindow.tsx`: HTML résumé copy retained from `components/resumePage.tsx`.
-- `AgentConnect.tsx`: the “Connect your agent” desktop app, with MCP setup,
+- `ResumeWindow.tsx`: shared résumé renderer, also used by the classic site.
+- `src/components/AgentConnect.tsx`: shared with `/connect`, the “Connect your agent” desktop app, with MCP setup,
   a copyable server URL for the current origin, and suggested questions.
 - `desktop.css`: styles scoped to this preview.
 
@@ -28,7 +28,7 @@ the actual React Native web renderer using fictional built-in sample contacts,
 with the account client disabled. The screenshots are resized and encoded as WebP.
 
 Elephrend screenshots come from the same existing portfolio image URLs used by
-`projects/data/projectData.ts`. Its app icon comes from
+`src/content/projects.ts`. Its app icon comes from
 `porteriverson/elephrend/assets/images/icon.png`. Whose Turn and Swipe Cleaner
 product descriptions and feature lists are based on the source README files;
 no fabricated screenshots are shown for those apps.
@@ -138,3 +138,11 @@ Keep their renderer separate from the phone launcher so an isolated build can
 replace each tour/overview without changing desktop window management. The
 current revision does not embed production apps or claim the screenshot tours
 are running interactive app builds.
+
+## Shared blog and menus
+
+The Blog desktop icon and Files → Blog open `BlogWindow.tsx`. Published Markdown
+comes from the same server loader as `/blog` and the MCP; draft content is never
+passed into the desktop component. See `content/README.md` for writing instructions.
+Both dropdowns close when the pointer leaves their trigger/panel region, focus
+leaves, or Escape is pressed. Menu entries are aligned to the left.
