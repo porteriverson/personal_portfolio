@@ -8,6 +8,7 @@ export const hiddenChromeRoutes = [
 export const siteNavLinks = [
   { name: 'Home', href: '/' },
   { name: 'Projects', href: '/projects' },
+  { name: 'Blog', href: '/blog' },
   { name: 'Resume', href: '/resume' },
   { name: 'About', href: '/about' },
 ] as const;
@@ -24,5 +25,5 @@ export const siteContactLinks = {
   email: `mailto:${reverse(obfuscatedContactLinks.email)}`,
   linkedin: reverse(obfuscatedContactLinks.linkedin),
   github: reverse(obfuscatedContactLinks.github),
-  resume: '/Porter_Iverson_Resume_2025.pdf',
+  resume: '/resume/download',
 } as const;

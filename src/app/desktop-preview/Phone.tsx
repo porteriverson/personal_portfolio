@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { mobileApps } from '@/content/mobileApps';
 import dynamic from 'next/dynamic';
 import { useCallback, useRef, useState } from 'react';
 import { ArrowRight, BatteryFull, Check, ChevronLeft, ChevronRight, ExternalLink, Heart, Home, ImageIcon, Info, RotateCcw, Signal, Users, Wifi } from 'lucide-react';
@@ -20,50 +21,8 @@ const Elephrend = dynamic(() => import('./demos/elephrend/Elephrend'), {
 });
 const playableIds = new Set(['turn', 'counselor', 'elephrend']);
 
-const apps = [
-  {
-    id: 'counselor', name: 'Third Counselor', date: 'November 2026–Present', icon: Users,
-    image: '/desktop-preview/counselor-icon.webp', color: 'sage',
-    summary: 'Thoughtful ministering, organized.',
-    description: 'Keep track of people, plan visits, log interactions, and remember who needs a follow-up.',
-    source: 'https://github.com/porteriverson/bishop-crm',
-    screens: [
-      { image: '/desktop-preview/counselor-01.webp', title: 'A clear place to start', text: 'The home screen brings upcoming reminders and people who need a visit into one view.' },
-      { image: '/desktop-preview/counselor-02.webp', title: 'People, with context', text: 'Browse the people list and open a contact to see the context behind a connection.' },
-      { image: '/desktop-preview/counselor-03.webp', title: 'Plan ahead', text: 'A calendar helps keep planned visits and follow-ups organized.' },
-      { image: '/desktop-preview/counselor-05.webp', title: 'Remember the interaction', text: 'Record a visit or conversation so the next check-in can be more thoughtful.' },
-    ],
-    features: ['People & households', 'Visits & reminders', 'Calendar planning', 'Interaction history'],
-  },
-  {
-    id: 'elephrend', name: 'Elephrend', date: undefined, icon: Heart,
-    image: '/desktop-preview/elephrend-icon.webp', color: 'lilac',
-    summary: 'Remember what matters to your people.',
-    description: 'A voice-first personal relationship assistant for iPhone. Remember birthdays, conversations, important moments, and thoughtful gift ideas.',
-    source: 'https://elephrend.com',
-    screens: [
-      { image: '/desktop-preview/elephrend-contact-detail.webp', title: 'The details that matter', text: 'A person’s page brings remembered details and interactions together.' },
-      { image: '/desktop-preview/elephrend-record.webp', title: 'Capture a thought', text: 'The actual capture screen shows the voice-first experience. This screenshot tour never requests microphone access.' },
-      { image: '/desktop-preview/elephrend-ideas.webp', title: 'Turn memories into thoughtfulness', text: 'Keep thoughtful ideas close to the people they belong to.' },
-      { image: '/desktop-preview/elephrend-settings.webp', title: 'Made for your iPhone', text: 'Explore the app’s settings and preferences in this original portfolio screenshot.' },
-    ],
-    features: ['Voice-first capture', 'Personal details', 'Gift ideas', 'On-device data'],
-  },
-  {
-    id: 'turn', name: 'Whose Turn', date: 'July 2026', icon: RotateCcw, image: '', color: 'yellow',
-    summary: 'Game night, without “is it my turn?”',
-    description: 'A lightweight mobile app for in-person board, card, and party games. One person hosts, others join with a short two-word code, and each phone lights up green when it’s that player’s turn.',
-    source: 'https://github.com/porteriverson/whose-turn', screens: [],
-    features: ['Host or join a game', 'Shared player roster', 'Turn countdowns', 'Green active-turn screen', 'Pause & reconnect', 'Game-over stats'],
-  },
-  {
-    id: 'cleaner', name: 'Swipe Cleaner', date: undefined, icon: ImageIcon, image: '', color: 'blue',
-    summary: 'Make room, one choice at a time.',
-    description: 'An on-device iPhone cleanup prototype. Review photos, videos, contacts, and selected files one at a time. Keep an item or queue it, then review the queue before confirming any changes in the real app.',
-    source: 'https://github.com/porteriverson/swipe-cleaner', screens: [],
-    features: ['Photos & videos', 'Selected files', 'Contact review', 'Keep or queue', 'Review before confirming', 'No account or tracking'],
-  },
-];
+const appIcons = { Users, Heart, RotateCcw, ImageIcon };
+const apps = mobileApps.map(app => ({ ...app, icon: appIcons[app.icon] }));
 type App = typeof apps[number];
 
 /** Playable previews and real-screen tours share the same phone launcher. */

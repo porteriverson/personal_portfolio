@@ -2,7 +2,7 @@
 export interface Project {
   id: number;
   title: string;
-  startDate: string;
+  startDate?: string;
   endDate?: string | "Present";
   images: string[];
   description: string;

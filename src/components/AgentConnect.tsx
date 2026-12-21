@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { Bot } from 'lucide-react';
+import Link from 'next/link';
 
 const questions = [
   'Summarize Porter’s background and link to the evidence.',
   'Which projects are relevant to a full-stack TypeScript role?',
   'What did Porter contribute to Elephrend, and what technologies did he use?',
   'Find examples of his work with data analysis and machine learning.',
+  'Find published project stories that explain a decision Porter made and what he learned.',
 ];
 
-export default function AgentConnect({ onContact }: { onContact: () => void }) {
+export default function AgentConnect({ onContact, desktop = false }: { onContact?: () => void; desktop?: boolean }) {
   const [endpoint, setEndpoint] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
 
@@ -30,7 +32,7 @@ export default function AgentConnect({ onContact }: { onContact: () => void }) {
   };
 
   return (
-    <div className="content-page agent-connect">
+    <div className={desktop ? "content-page agent-connect" : "agent-classic agent-connect"}>
       <header className="agent-connect-intro">
         <span className="agent-connect-emblem" aria-hidden="true"><Bot size={30} strokeWidth={1.5} /></span>
         <span className="eyebrow">Bring your own agent</span>
@@ -61,9 +63,9 @@ export default function AgentConnect({ onContact }: { onContact: () => void }) {
 
       <section className="agent-access-note" aria-labelledby="agent-access-heading">
         <h3 id="agent-access-heading">What your agent can access</h3>
-        <p>My public professional profile, education, résumé experience, and project descriptions, including my stated contributions and source links. This connection only retrieves information; it cannot access private accounts, send messages, or book meetings.</p>
+        <p>My public professional profile, education, résumé experience, project descriptions, and published articles, including my stated contributions and source links. This connection only retrieves information; it cannot access private accounts, send messages, or book meetings.</p>
         <p>Information reflects my published portfolio. Your agent may make mistakes, and its provider’s data policies apply to anything it retrieves.</p>
-        <button className="text-button" onClick={onContact}>Ask me about current availability or anything else →</button>
+        {onContact ? <button className="text-button" onClick={onContact}>Ask me about current availability or anything else →</button> : <Link href="/resume">Contact me through my résumé page →</Link>}
       </section>
     </div>
   );

@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import { BriefcaseBusiness, CalendarDays, Code2, Folder, FolderOpen, Users, UserRound, Layers3, ArrowUpDown, type LucideIcon } from 'lucide-react';
-import { Project } from './types/project';
-import { projectsData } from './data/projectData';
+import type { Project } from '@/lib/portfolio/types';
+import { projectsData } from '@/content/projects';
 import ProjectModal from './components/ProjectModal';
-import { formatProjectTimeframe } from './utils/projectDates';
+import { formatProjectTimeframe } from '@/lib/portfolio/projectDates';
 
 type ProjectFilter = 'All' | Project['type'];
 

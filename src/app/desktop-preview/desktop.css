@@ -297,8 +297,8 @@
 .menubar-brand:hover,.menubar-menu-trigger:hover { background:#ffffff1c; }
 .menubar-brand strong { font-size:12px; font-weight:550; }
 .menubar-menu-trigger { display:flex; align-items:center; justify-content:center; height:29px; padding:0 9px; border-radius:5px; color:#d3d7cf; font-size:11px; white-space:nowrap; }
-.menubar-dropdown-panel { position:absolute; z-index:600; top:calc(100% + 7px); left:0; display:flex; min-width:150px; flex-direction:column; padding:5px; border:1px solid #ffffff24; border-radius:7px; background:#202725f2; box-shadow:0 8px 24px #0006; backdrop-filter:blur(18px); }
-.menubar-dropdown-panel button,.menubar-dropdown-panel a { display:flex; align-items:center; min-height:34px; padding:0 10px; border-radius:4px; color:#e8e9e2; font-size:11px; white-space:nowrap; text-align:left; }
+.menubar-dropdown-panel { position:absolute; z-index:600; top:100%; left:0; display:flex; min-width:150px; flex-direction:column; padding:5px; border:1px solid #ffffff24; border-radius:7px; background:#202725f2; box-shadow:0 8px 24px #0006; backdrop-filter:blur(18px); }
+.porter-desktop .menubar-dropdown-panel button,.porter-desktop .menubar-dropdown-panel a { display:flex; justify-content:flex-start; width:100%; align-items:center; min-height:34px; padding:0 10px; border-radius:4px; color:#e8e9e2; font-size:11px; white-space:nowrap; text-align:left; }
 .menubar-dropdown-panel button:hover,.menubar-dropdown-panel a:hover { background:#ffffff1c; color:#f3b28f; }
 .phone-header-date { display:block; color:#aeb8a2; font-size:8px; font-weight:400; line-height:1.1; }
 .phone-app-header .phone-header-date { flex:none; text-align:center; }
@@ -307,4 +307,14 @@
   .menubar-brand strong { font-size:11px; }
   .menubar-brand .desktop-logo { width:23px; height:23px; }
   .window-switcher .menubar-menu-trigger { min-width:max-content; width:auto; padding:0 7px; font-size:10px; }
+}
+
+/* Bridge the trigger and panel so pointer exit closes only after leaving both. */
+.menubar-dropdown { padding-bottom:7px; margin-bottom:-7px; }
+.blog-desktop { color:#536049; }
+.blog-desktop h1 { color:#35452f; }
+.blog-desktop .blog-prose a,.blog-desktop .blog-navigation a { color:#9e5c37; }
+@media(max-width:760px) {
+  .porter-desktop .window-switcher { overflow:visible; }
+  .porter-desktop .menubar-dropdown-panel { min-width:150px; }
 }

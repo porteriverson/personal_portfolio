@@ -21,36 +21,38 @@ Tools:
 - `search_projects`: keyword, technology, and project-type filters; up to 10 results.
 - `get_project`: project ID or exact title, contributions, stack, public links.
 - `get_experience`: published work history, optionally filtered by keywords.
-- `search_portfolio`: lexical search across profile, experience, and projects.
+- `search_portfolio`: lexical search across profile, experience, projects, and published articles.
+- `search_posts`: browse or search published article metadata.
+- `get_post`: read a published article by slug, including its Markdown and source URL.
 
-All tools only retrieve compiled, curated content. There are no database,
-filesystem, shell, account, arbitrary URL, message-sending, or model calls. Tool
-annotations describe that behavior; the implementation enforces it by providing
-no such capabilities. No credentials are required. The visitor's agent generates
-the answer; the site incurs hosting costs rather than model inference costs.
+All tools retrieve curated content from shared TypeScript records and a fixed local
+Markdown directory. No tool accepts a file path, fetches arbitrary URLs, or calls
+a database, shell, private account, or model. The visitor's agent generates the
+answer; the site incurs hosting costs rather than model inference costs.
 
 ## Content maintenance
 
-- Project content comes from `src/app/(informative)/projects/data/projectData.ts`.
-  `src/lib/portfolio/catalog.ts` explicitly selects fields so new fields on the
-  website do not automatically become MCP output. New projects in this public
-  catalog are intentionally discoverable, including non-featured projects.
-- Profile and work history are a deliberate professional subset of the public
-  résumé in `src/lib/portfolio/profile.ts`. Update it when editing
-  `src/components/resumePage.tsx`. This initial version does not refactor the UI's
-  existing résumé into a shared data model.
-- No direct email address, phone number, personal timeline, compensation,
-  work-authorization status, availability, or unpublished stories are included.
-  Public source pages and repositories may themselves contain additional data;
-  excluding a field here does not make already published information private.
+- Projects come from `src/content/projects.ts`, shared with both site versions and
+  phone overviews. `src/lib/portfolio/catalog.ts` explicitly selects public fields
+  so new website fields do not automatically become MCP output. New catalog
+  projects are discoverable, including non-featured projects.
+- Profile and work history come from `src/content/profile.ts`, which also feeds
+  both résumé views and the generated PDF. Website-only additional experience
+  and the personal About timeline are not included in the MCP profile.
+- Articles come from `content/blog/*.md`. Only explicit `draft: false` records
+  enter search, article tools, linked project articles, or either site interface.
+  Read `content/README.md` for publishing instructions. Draft files committed to a
+  public repository are readable there even though the site and MCP exclude them.
+- No direct email address, phone number, compensation, work-authorization status,
+  or availability is included. Treat every published article as public.
 - Every record includes a source URL. Present/current labels retain their
   published meaning, and are not independently checked at request time. No
   artificial last-verified date is supplied. Project links are published links,
   not fetched or verified live by the server.
 - Search matches keywords, not semantic meaning or candidate suitability. Empty
   results must not be described as proof that Porter lacks a skill. Group
-  projects preserve the stated personal contribution. Missing architecture
-  rationale or metrics must remain unknown.
+  projects preserve the stated personal contribution. Architecture rationale and lessons must come from the published descriptions or
+  linked articles. Missing rationale or metrics must remain unknown.
 
 ## Tradeoffs and boundaries
 

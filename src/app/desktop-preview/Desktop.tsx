@@ -4,17 +4,21 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type P
 import Image from 'next/image';
 import Link from 'next/link';
 import emailjs from '@emailjs/browser';
-import { ArrowLeft, ArrowRight, Bot, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Linkedin, List, Mail, Maximize2, Minus, Search, Smartphone, UserRound, Wifi, X } from 'lucide-react';
-import { projectsData } from '@/app/(informative)/projects/data/projectData';
-import type { Project } from '@/app/(informative)/projects/types/project';
-import { formatProjectTimeframe } from '@/app/(informative)/projects/utils/projectDates';
+import { ArrowLeft, ArrowRight, BookOpen, Bot, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Linkedin, List, Mail, Maximize2, Minus, Search, Smartphone, UserRound, Wifi, X } from 'lucide-react';
+import { projectsData } from '@/content/projects';
+import type { Project } from '@/lib/portfolio/types';
+import { formatProjectTimeframe } from '@/lib/portfolio/projectDates';
 import { siteContactLinks } from '@/components/siteConfig';
 import ResumeWindow from './ResumeWindow';
 import Phone from './Phone';
-import AgentConnect from './AgentConnect';
+import AgentConnect from '@/components/AgentConnect';
+import BlogWindow from './BlogWindow';
+import type { BlogPost } from '@/lib/portfolio/blogTypes';
+import { journey } from '@/content/journey';
+import { introduction } from '@/content/profile';
 import './desktop.css';
 
-type AppId = 'welcome' | 'about' | 'projects' | 'resume' | 'apps' | 'contact' | 'agent';
+type AppId = 'welcome' | 'about' | 'projects' | 'resume' | 'apps' | 'contact' | 'agent' | 'blog';
 type WindowState = { id: AppId; minimized: boolean; x: number; y: number; maximized: boolean; width?: number; height?: number };
 const resizeCorners = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const;
 type ResizeCorner = (typeof resizeCorners)[number];
@@ -23,6 +27,7 @@ const shortcuts = [
   { id: 'welcome', name: 'Home', icon: Home, color: 'cream' },
   { id: 'about', name: 'About me', icon: UserRound, color: 'sage' },
   { id: 'projects', name: 'Projects', icon: FolderOpen, color: 'orange' },
+  { id: 'blog', name: 'Blog', icon: BookOpen, color: 'sage' },
   { id: 'resume', name: 'Resume', icon: FileText, color: 'cream' },
   { id: 'apps', name: 'Mobile apps', icon: Smartphone, color: 'lilac' },
   { id: 'contact', name: 'Contact', icon: Mail, color: 'blue' },
@@ -31,7 +36,7 @@ const shortcuts = [
 const titleFor = (id: AppId) => id === 'about' ? 'My Journey' : id === 'contact' ? 'New message' : shortcuts.find(s => s.id === id)!.name;
 const menuLabelFor = (id: AppId) => id === 'about' ? 'About' : id === 'projects' ? 'Files' : id === 'apps' ? 'Apps' : id === 'agent' ? 'Agents' : shortcuts.find(s => s.id === id)!.name;
 
-export default function Desktop() {
+export default function Desktop({ posts }: { posts: BlogPost[] }) {
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [clock, setClock] = useState('');
   const [announcement, setAnnouncement] = useState('');
@@ -149,7 +154,7 @@ export default function Desktop() {
       <div className="sr-only" role="status">{announcement}</div>
       <div className="desktop-wallpaper" aria-hidden="true" />
       <header className="desktop-menubar">
-        <div className="menubar-dropdown" onMouseEnter={() => setOpenMenu('porter')} onMouseLeave={() => setOpenMenu(null)}>
+        <div className="menubar-dropdown" onMouseLeave={() => setOpenMenu(null)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenMenu(null); }} onKeyDown={event => { if (event.key === 'Escape') { setOpenMenu(null); (event.currentTarget.querySelector('button') as HTMLButtonElement)?.focus(); } }}>
           <button className="menubar-brand" aria-haspopup="menu" aria-expanded={openMenu === 'porter'} onClick={() => setOpenMenu(openMenu === 'porter' ? null : 'porter')}>
             <Image className="desktop-logo" src="/favicon.ico" alt="" width={28} height={28} />
             <strong>Porter Iverson</strong>
@@ -160,18 +165,17 @@ export default function Desktop() {
           </div>}
         </div>
         <nav className="window-switcher" aria-label="Portfolio apps">
-          <div className="menubar-dropdown" onMouseEnter={() => setOpenMenu('files')} onMouseLeave={() => setOpenMenu(null)}>
+          <div className="menubar-dropdown" onMouseLeave={() => setOpenMenu(null)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenMenu(null); }} onKeyDown={event => { if (event.key === 'Escape') { setOpenMenu(null); (event.currentTarget.querySelector('button') as HTMLButtonElement)?.focus(); } }}>
             <button className="menubar-menu-trigger" aria-haspopup="menu" aria-expanded={openMenu === 'files'} onClick={() => setOpenMenu(openMenu === 'files' ? null : 'files')}>Files</button>
             {openMenu === 'files' && <div className="menubar-dropdown-panel" role="menu" aria-label="Files">
-              {(['resume', 'apps'] as const).map(id => {
+              {(['projects', 'blog', 'resume', 'apps'] as const).map(id => {
                 const w = windows.find(item => item.id === id);
-                const label = menuLabelFor(id);
+                const label = shortcuts.find(shortcut => shortcut.id === id)!.name;
                 return <button key={id} role="menuitem" aria-label={`Open ${label}${w?.minimized ? ', minimized' : ''}`} onClick={() => { open(id); setOpenMenu(null); }}>{label}</button>;
               })}
             </div>}
           </div>
           {(['about', 'contact', 'agent'] as const).map(id => {
-            const app = shortcuts.find(item => item.id === id)!;
             const w = windows.find(item => item.id === id);
             return <button key={id} onClick={() => open(id)} aria-label={`Open ${menuLabelFor(id)}${w?.minimized ? ', minimized' : ''}`} title={menuLabelFor(id)} aria-pressed={active === id}>
               <span>{menuLabelFor(id)}</span>
@@ -210,7 +214,7 @@ export default function Desktop() {
           <button className="window-home" onClick={showDesktop} aria-label="Show desktop" title="Show desktop"><Grid2X2 size={15} /></button>
         </header>
         <div className="window-content">
-          {w.id === 'welcome' ? <Welcome open={open} /> : w.id === 'about' ? <About open={open} /> : w.id === 'projects' ? <Projects /> : w.id === 'resume' ? <ResumeWindow onContact={() => open('contact')} /> : w.id === 'contact' ? <Contact /> : w.id === 'agent' ? <AgentConnect onContact={() => open('contact')} /> : <Phone />}
+          {w.id === 'welcome' ? <Welcome open={open} /> : w.id === 'about' ? <About open={open} /> : w.id === 'projects' ? <Projects /> : w.id === 'blog' ? <BlogWindow posts={posts} /> : w.id === 'resume' ? <ResumeWindow onContact={() => open('contact')} /> : w.id === 'contact' ? <Contact /> : w.id === 'agent' ? <AgentConnect desktop onContact={() => open('contact')} /> : <Phone />}
         </div>
         {!w.maximized && w.id !== 'apps' && resizeCorners.map(corner => <button key={corner} className={`resize-handle resize-${corner}`} aria-label={`Resize ${titleFor(w.id)} window from ${corner}`} onPointerDown={event => startResize(event, w, corner)} onPointerMove={moveResize} onPointerUp={() => { resizeDrag.current = null; }} onLostPointerCapture={() => { resizeDrag.current = null; }} />)}
       </section>)}
@@ -219,12 +223,11 @@ export default function Desktop() {
 }
 
 function Welcome({ open }: { open: (id: AppId) => void }) {
-  return <div className="welcome-body"><div className="welcome-copy"><h2>I’m Porter.</h2><p>I’m a BYU student pursuing a master’s degree in Information Systems Management. I enjoy building technology that solves problems and improves people’s lives.</p><div className="welcome-actions"><button className="primary-button" onClick={() => open('projects')}>View projects <ArrowRight size={17}/></button><button className="text-button" onClick={() => open('about')}>About me <ArrowRight size={15}/></button></div><div className="welcome-links" aria-label="Social links"><a href={siteContactLinks.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={16}/> LinkedIn <ExternalLink size={12}/></a><a href={siteContactLinks.github} target="_blank" rel="noopener noreferrer"><Github size={16}/> GitHub <ExternalLink size={12}/></a></div></div><div className="welcome-portrait"><div className="portrait-arch"><Image src="/Iverson,Porter.png" alt="Porter Iverson" width={420} height={480} priority/></div></div></div>;
+  return <div className="welcome-body"><div className="welcome-copy"><h2>{introduction.greeting}</h2><p>{introduction.text}</p><div className="welcome-actions"><button className="primary-button" onClick={() => open('projects')}>View projects <ArrowRight size={17}/></button><button className="text-button" onClick={() => open('about')}>About me <ArrowRight size={15}/></button></div><div className="welcome-links" aria-label="Social links"><a href={siteContactLinks.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={16}/> LinkedIn <ExternalLink size={12}/></a><a href={siteContactLinks.github} target="_blank" rel="noopener noreferrer"><Github size={16}/> GitHub <ExternalLink size={12}/></a></div></div><div className="welcome-portrait"><div className="portrait-arch"><Image src={introduction.portrait} alt="Porter Iverson" width={420} height={480} priority/></div></div></div>;
 }
 
 function About({ open }: { open: (id: AppId) => void }) {
-  const moments = [ { title: 'Fremont High School', date: '2018–2020', image: '/graduation.png', text: 'I served as Student Body President and captained the soccer team, organizing school events and building community.' }, { title: 'Texas McAllen Mission', date: '2021–2023', image: '/missionary.png', text: 'I spent two years in South Texas, learned Spanish, and built connections with people from different backgrounds.' }, { title: 'BYU Soccer', date: '2023–Present', image: '/soccer.png', text: 'Playing on BYU’s back-to-back national championship teams has taught me the value of trust and teamwork.' }, { title: 'Information Systems at BYU', date: '2023–Present', image: '/Iverson,Porter.png', text: 'I study web development, analytics, software engineering, and product management. I expect to graduate in April 2027.' } ];
-  return <div className="content-page"><h2>My Journey</h2><div className="moments">{moments.map(m => <article key={m.title}><Image src={m.image} alt={m.title} width={170} height={140}/><div><span className="eyebrow">{m.date}</span><h3>{m.title}</h3><p>{m.text}</p></div></article>)}</div><button className="primary-button" onClick={() => open('contact')}>Contact me <ArrowRight size={16}/></button></div>;
+  return <div className="content-page"><h2>My Journey</h2><div className="moments">{journey.map(moment => <article key={moment.id}><Image src={moment.imageUrl!} alt={moment.title} width={170} height={140}/><div><span className="eyebrow">{moment.dateTime}</span><h3>{moment.title}</h3><p>{moment.description}</p></div></article>)}</div><button className="primary-button" onClick={() => open('contact')}>Contact me <ArrowRight size={16}/></button></div>;
 }
 
 function Projects() {
@@ -234,8 +237,8 @@ function Projects() {
   const [view, setView] = useState<'icons' | 'list'>('icons');
   const [imageIndex, setImageIndex] = useState(0);
   const filtered = projectsData.filter(p => (filter === 'All' || p.type === filter) && `${p.title} ${p.technologies.join(' ')}`.toLowerCase().includes(query.toLowerCase()));
-  if (selected) return <div className="content-page project-detail"><button className="text-button back-link" onClick={() => setSelected(null)}><ArrowLeft size={15}/> All projects</button><span className="eyebrow">{[selected.type, ...(selected.tags ?? [])].join(" / ")} / {formatProjectTimeframe(selected)}</span><h2>{selected.title}</h2><div className="project-screenshot"><Image src={selected.images[imageIndex]} alt={`${selected.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/><div className="screenshot-nav">{selected.images.map((_, i) => <button key={i} aria-label={`Show screenshot ${i + 1}`} aria-pressed={imageIndex === i} onClick={() => setImageIndex(i)}>{i + 1}</button>)}</div></div><p>{selected.description}</p>{selected.contributions && <><h3>{selected.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{selected.contributions}</p></>}<div className="tech-tags">{selected.technologies.map(t => <span key={t}>{t}</span>)}</div><div className="project-links">{selected.demoLink && selected.demoLink !== '#' && <a className="primary-button" href={selected.demoLink} target="_blank" rel="noopener noreferrer">Open live site <ExternalLink size={15}/></a>}{selected.video && <a className="secondary-button" href={selected.video} target="_blank" rel="noopener noreferrer">Recorded demo <ExternalLink size={15}/></a>}{selected.repoLink && selected.repoLink !== '#' && <a className="secondary-button" href={selected.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>;
-  return <div className="content-page project-explorer"><div className="explorer-heading"><h2>Projects</h2><span className="count-badge">{filtered.length} items</span></div><div className="project-toolbar"><div className="filter-tabs" aria-label="Project folders">{['All', 'Personal', 'Professional', 'Group'].map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div><div className="explorer-tools"><label className="project-search"><Search size={15}/><input aria-label="Search projects" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)}/></label><div className="view-switch" aria-label="Project view"><button aria-label="Icon view" title="Icon view" aria-pressed={view === 'icons'} onClick={() => setView('icons')}><Grid2X2 size={16}/></button><button aria-label="List view" title="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={17}/></button></div></div></div><div className={`project-grid ${view === 'list' ? 'list-view' : ''}`}>{filtered.map(p => <button key={p.id} className="project-tile" onClick={() => { setSelected(p); setImageIndex(0); }}><div className="project-thumbnail"><Image src={p.images[0]} alt="" width={440} height={240} unoptimized/>{p.status && <span>{p.status}</span>}</div><div className="project-tile-copy"><span className="eyebrow">{[p.type, ...(p.tags ?? [])].join(" / ")}</span><h3>{p.title}<ArrowRight size={17}/></h3><p>{p.technologies.slice(0, 3).join(' / ')}</p></div></button>)}</div>{!filtered.length && <div className="empty-state"><Search size={30}/><h3>No projects found.</h3><button className="secondary-button" onClick={() => { setQuery(''); setFilter('All'); }}>Clear filters</button></div>}</div>;
+  if (selected) return <div className="content-page project-detail"><button className="text-button back-link" onClick={() => setSelected(null)}><ArrowLeft size={15}/> All projects</button><span className="eyebrow">{selected.type} / {formatProjectTimeframe(selected)}</span><h2>{selected.title}</h2><div className="project-screenshot"><Image src={selected.images[imageIndex]} alt={`${selected.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/><div className="screenshot-nav">{selected.images.map((_, i) => <button key={i} aria-label={`Show screenshot ${i + 1}`} aria-pressed={imageIndex === i} onClick={() => setImageIndex(i)}>{i + 1}</button>)}</div></div><p>{selected.description}</p>{selected.contributions && <><h3>{selected.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{selected.contributions}</p></>}<div className="tech-tags">{selected.technologies.map(t => <span key={t}>{t}</span>)}</div><div className="project-links">{selected.demoLink && selected.demoLink !== '#' && <a className="primary-button" href={selected.demoLink} target="_blank" rel="noopener noreferrer">{selected.demoLabel || "Open live site"} <ExternalLink size={15}/></a>}{selected.appStoreLink && <a className="secondary-button" href={selected.appStoreLink} target="_blank" rel="noopener noreferrer">View on App Store <ExternalLink size={15}/></a>}{selected.video && <a className="secondary-button" href={selected.video} target="_blank" rel="noopener noreferrer">Recorded demo <ExternalLink size={15}/></a>}{selected.repoLink && selected.repoLink !== '#' && <a className="secondary-button" href={selected.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>;
+  return <div className="content-page project-explorer"><div className="explorer-heading"><h2>Projects</h2><span className="count-badge">{filtered.length} items</span></div><div className="project-toolbar"><div className="filter-tabs" aria-label="Project folders">{['All', 'Personal', 'Professional', 'Group'].map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div><div className="explorer-tools"><label className="project-search"><Search size={15}/><input aria-label="Search projects" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)}/></label><div className="view-switch" aria-label="Project view"><button aria-label="Icon view" title="Icon view" aria-pressed={view === 'icons'} onClick={() => setView('icons')}><Grid2X2 size={16}/></button><button aria-label="List view" title="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={17}/></button></div></div></div><div className={`project-grid ${view === 'list' ? 'list-view' : ''}`}>{filtered.map(p => <button key={p.id} className="project-tile" onClick={() => { setSelected(p); setImageIndex(0); }}><div className="project-thumbnail"><Image src={p.images[0]} alt="" width={440} height={240} unoptimized/>{p.status && <span>{p.status}</span>}</div><div className="project-tile-copy"><span className="eyebrow">{p.type}</span><h3>{p.title}<ArrowRight size={17}/></h3><p>{p.technologies.slice(0, 3).join(' / ')}</p></div></button>)}</div>{!filtered.length && <div className="empty-state"><Search size={30}/><h3>No projects found.</h3><button className="secondary-button" onClick={() => { setQuery(''); setFilter('All'); }}>Clear filters</button></div>}</div>;
 }
 
 function Contact() {

@@ -1,4 +1,4 @@
-import { Project } from '../types/project';
+import { Project } from './types';
 
 const PRESENT_LABEL = 'Present';
 
@@ -15,9 +15,12 @@ const isPresent = (date?: string) => date === PRESENT_LABEL;
 export const getProjectSortDate = (project: Project) =>
   isPresent(project.endDate)
     ? Number.POSITIVE_INFINITY
-    : toTimestamp(project.endDate ?? project.startDate);
+    : project.endDate || project.startDate
+      ? toTimestamp((project.endDate ?? project.startDate)!)
+      : Number.NEGATIVE_INFINITY;
 
 export const formatProjectTimeframe = (project: Project) => {
+  if (!project.startDate) return 'Dates not published';
   const startLabel = monthYearFormatter.format(new Date(project.startDate));
 
   if (!project.endDate) {
