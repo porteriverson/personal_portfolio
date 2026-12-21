@@ -47,7 +47,7 @@ const rawProjectsData: Project[] = [
   {
     id: 2,
     title: "Tiffany's Tours",
-    status: "Complete",
+    status: "Live",
     startDate: "2025-06-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/TT-Home.png",
@@ -159,7 +159,7 @@ const rawProjectsData: Project[] = [
     demoLabel: "Visit Website",
     appStoreLink: "https://apps.apple.com/us/app/elephrend/id6758808966",
     type: "Personal",
-    status: "Complete",
+    status: "Live",
     contributions:
       "Designed and built the iOS app, App Store release workflow, privacy-first local data model, voice capture experience, product analytics, subscriptions, and marketing website.",
   },
@@ -269,7 +269,7 @@ const rawProjectsData: Project[] = [
     demoLink: "https://side-quest-society.vercel.app",
     demoLabel: "Visit Website",
     type: "Personal",
-    status: "Complete",
+    status: "Live",
     contributions:
       "Built the responsive product experience, guest and authenticated progress, organization access-code entitlements, seat limits, and a SCORM 1.2 packaging workflow.",
   },

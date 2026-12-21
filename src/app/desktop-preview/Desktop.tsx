@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type P
 import Image from 'next/image';
 import Link from 'next/link';
 import emailjs from '@emailjs/browser';
-import { ArrowRight, BookOpen, Bot, BriefcaseBusiness, CalendarDays, Code2, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Layers3, Linkedin, Mail, Maximize2, Minus, Smartphone, UserRound, Users, Wifi, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, BookOpen, Bot, BriefcaseBusiness, CalendarDays, Code2, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Layers3, Linkedin, Mail, Maximize2, Minus, Smartphone, UserRound, Users, Wifi, X } from 'lucide-react';
 import { projectsData } from '@/content/projects';
 import type { Project } from '@/lib/portfolio/types';
 import { formatProjectTimeframe } from '@/lib/portfolio/projectDates';
@@ -238,7 +238,25 @@ function About({ open }: { open: (id: AppId) => void }) {
 
 function Projects({ openApp, openProject }: { openApp: (id: AppId) => void; openProject: (project: Project) => void }) {
   const [filter, setFilter] = useState<'All' | Project['type']>('All');
+  const [sort, setSort] = useState<{ key: 'name' | 'category' | 'status' | 'dates'; direction: 'asc' | 'desc' }>({ key: 'dates', direction: 'desc' });
   const filtered = projectsData.filter(project => filter === 'All' || project.type === filter);
+  const sorted = [...filtered].sort((left, right) => {
+    const comparison = sort.key === 'dates'
+      ? (left.startDate ? Date.parse(left.startDate) : 0) - (right.startDate ? Date.parse(right.startDate) : 0)
+      : sort.key === 'name'
+        ? left.title.localeCompare(right.title)
+        : sort.key === 'category'
+          ? left.type.localeCompare(right.type)
+          : (left.status ?? '').localeCompare(right.status ?? '');
+    return sort.direction === 'asc' ? comparison : -comparison;
+  });
+  const toggleSort = (key: typeof sort.key) => setSort(current => ({
+    key,
+    direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc',
+  }));
+  const sortIcon = (key: typeof sort.key) => sort.key === key
+    ? sort.direction === 'asc' ? <ArrowUp size={12}/> : <ArrowDown size={12}/>
+    : <ArrowUpDown size={12}/>;
   const filters = ['All', 'Personal', 'Professional', 'Group'] as const;
 
   return <div className="desktop-file-explorer">
@@ -260,10 +278,15 @@ function Projects({ openApp, openProject }: { openApp: (id: AppId) => void; open
     </aside>
     <section className="project-file-list" aria-label="Projects">
       <header className="file-list-heading"><span><FolderOpen size={15}/> Projects <b>/</b> {filter === 'All' ? 'All projects' : filter}</span><small>{filtered.length} items</small></header>
-      <div className="file-list-columns"><span><Code2 size={14}/> Name</span><span>Category</span><span>Status</span><span><CalendarDays size={14}/> Dates</span></div>
+      <div className="file-list-columns" aria-label="Sort projects">
+        <button onClick={() => toggleSort('name')} aria-label={`Sort by name ${sort.key === 'name' ? sort.direction : 'ascending'}`} aria-pressed={sort.key === 'name'}><Code2 size={14}/> Name {sortIcon('name')}</button>
+        <button onClick={() => toggleSort('category')} aria-label={`Sort by category ${sort.key === 'category' ? sort.direction : 'ascending'}`} aria-pressed={sort.key === 'category'}>Category {sortIcon('category')}</button>
+        <button onClick={() => toggleSort('status')} aria-label={`Sort by status ${sort.key === 'status' ? sort.direction : 'ascending'}`} aria-pressed={sort.key === 'status'}>Status {sortIcon('status')}</button>
+        <button onClick={() => toggleSort('dates')} aria-label={`Sort by dates ${sort.key === 'dates' ? sort.direction : 'ascending'}`} aria-pressed={sort.key === 'dates'}><CalendarDays size={14}/> Dates {sortIcon('dates')}</button>
+      </div>
       <div className="file-list-rows">
-        {filtered.map(project => <button key={project.id} className="project-file-row" onClick={() => openProject(project)} aria-label={`Open ${project.title}`}>
-          <span className="file-project-name"><span className="file-project-icon"><Code2 size={17}/></span><span><strong>{project.title}</strong><small>{project.type} · {formatProjectTimeframe(project)}</small></span></span>
+        {sorted.map(project => <button key={project.id} className="project-file-row" onClick={() => openProject(project)} aria-label={`Open ${project.title}`}>
+          <span className="file-project-name"><span className="file-project-icon"><Image src={project.images[0]} alt="" width={34} height={34} unoptimized/></span><span><strong>{project.title}</strong><small>{project.type} · {formatProjectTimeframe(project)}</small></span></span>
           <span className="file-category">{project.type}</span>
           <span className="file-status">{project.status ? <i className={`status-${project.status.toLowerCase().replace(' ', '-')}`}>{project.status}</i> : '—'}</span>
           <span className="file-dates">{formatProjectTimeframe(project)}</span>

@@ -199,37 +199,40 @@
 .project-folders { width:190px; flex:0 0 190px; padding:18px 12px; border-right:1px solid #d9ddcf; background:#ebece3; }
 .folder-label { display:flex; align-items:center; gap:8px; margin:0 7px 12px; color:#798168; font:600 9px var(--font-geist-mono),monospace; letter-spacing:1px; text-transform:uppercase; }
 .project-folders nav { display:grid; gap:4px; }
-.project-folders nav button { display:flex; align-items:center; gap:9px; min-width:0; padding:9px 8px; border-radius:5px; color:#6b7562; text-align:left; font-size:11px; }
+.project-folders nav button { display:flex; align-items:center; gap:9px; min-width:0; padding:9px 8px; border-radius:5px; color:#4c5945; text-align:left; font-size:11px; }
 .project-folders nav button:hover { background:#e1e5d9; color:#46563d; }
 .project-folders nav button[aria-pressed=true] { background:#dce3d1; color:#46583c; box-shadow:inset 0 0 0 1px #c9d2bd; }
 .project-folders nav button span { flex:1; }
-.project-folders nav button small { color:#929987; font:9px var(--font-geist-mono),monospace; }
+.project-folders nav button small { color:#58634f; font:9px var(--font-geist-mono),monospace; }
 .desktop-folder-section { margin-top:17px; padding-top:13px; border-top:1px solid #d9ddcf; }
 .desktop-folder-section nav button { min-height:31px; }
 .desktop-folder-section nav button svg { color:#9b8f67; }
-.folder-tip { margin:23px 7px 0; color:#939987; font-size:9px; line-height:1.6; }
+.folder-tip { margin:23px 7px 0; color:#59644f; font-size:9px; line-height:1.6; }
 .project-file-list { min-width:0; flex:1; }
-.file-list-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:0 18px; border-bottom:1px solid #dfe2d8; color:#727b69; font-size:10px; }
+.file-list-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:0 18px; border-bottom:1px solid #dfe2d8; color:#4f5b49; font-size:10px; }
 .file-list-heading>span { display:flex; align-items:center; gap:8px; }
 .file-list-heading>span svg { color:#b46b43; }
 .file-list-heading b { color:#b8bcae; font-weight:400; }
-.file-list-heading small,.file-list-footer { color:#959a8b; font:9px var(--font-geist-mono),monospace; }
+.file-list-heading small,.file-list-footer { color:#56624e; font:9px var(--font-geist-mono),monospace; }
 .file-list-columns,.project-file-row { display:grid; grid-template-columns:minmax(150px,1fr) 90px 94px 125px; align-items:center; gap:12px; }
-.file-list-columns { min-height:34px; padding:0 18px; border-bottom:1px solid #e0e2d9; color:#929888; font:8px var(--font-geist-mono),monospace; text-transform:uppercase; letter-spacing:.5px; }
-.file-list-columns span { display:flex; align-items:center; gap:6px; }
-.project-file-row { width:100%; min-height:56px; padding:7px 18px; border-bottom:1px solid #e9eae4; color:#788071; text-align:left; font-size:10px; }
+.file-list-columns { min-height:34px; padding:0 18px; border-bottom:1px solid #e0e2d9; color:#52604b; font:8px var(--font-geist-mono),monospace; text-transform:uppercase; letter-spacing:.5px; }
+.file-list-columns button { display:flex; min-width:0; align-items:center; gap:5px; color:inherit; text-align:left; font:inherit; text-transform:inherit; letter-spacing:inherit; }
+.file-list-columns button:hover,.file-list-columns button[aria-pressed=true] { color:#9b5632; }
+.file-list-columns button:focus-visible { border-radius:3px; outline:2px solid #bd7049; outline-offset:2px; }
+.project-file-row { width:100%; min-height:56px; padding:7px 18px; border-bottom:1px solid #e9eae4; color:#4f5b49; text-align:left; font-size:10px; }
 .project-file-row:hover,.project-file-row:focus-visible { outline:0; background:#e9ece3; }
 .file-project-name { display:flex; align-items:center; gap:10px; min-width:0; }
-.file-project-icon { display:grid; width:31px; height:31px; flex:0 0 31px; place-items:center; border:1px solid #e1e4da; border-radius:5px; background:#eef0e9; color:#ad704e; }
+.file-project-icon { display:grid; width:34px; height:34px; flex:0 0 34px; place-items:center; overflow:hidden; border:1px solid #d4d9cd; border-radius:5px; background:#eef0e9; color:#ad704e; }
+.file-project-icon img { width:100%; height:100%; object-fit:cover; }
 .file-project-name>span:last-child { display:grid; gap:3px; min-width:0; }
 .file-project-name strong { overflow:hidden; color:#394238; font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
-.file-project-name small { overflow:hidden; color:#9a9e91; font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
+.file-project-name small { overflow:hidden; color:#58634f; font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
 .file-project-name small,.file-category,.file-status,.file-dates { display:block; }
 .file-project-name small { display:none; }
-.file-status i { display:inline-flex; align-items:center; padding:4px 7px; border-radius:20px; background:#e8ebe4; color:#74806c; font-size:8px; font-style:normal; }
+.file-status i { display:inline-flex; align-items:center; padding:4px 7px; border-radius:20px; background:#e8ebe4; color:#4f5e48; font-size:8px; font-style:normal; }
 .file-status .status-live { background:#e0eee0; color:#477249; }
 .file-status .status-in-progress { background:#f4edda; color:#92713e; }
-.file-status .status-complete { background:#e7e9e2; color:#69745f; }
+.file-status .status-complete { background:#e7e9e2; color:#4f5b49; }
 .file-list-footer { padding:11px 18px; border-top:1px solid #dfe2d8; }
 .project-detail-window { width:min(var(--window-width,760px),calc(100vw - 270px)); }
 .desktop-project-detail { min-height:100%; }
