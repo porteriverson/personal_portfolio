@@ -2,7 +2,7 @@ import { projectsData } from './projects';
 
 const previews = [
   {
-    id: 'counselor', projectId: 16, icon: 'Users',
+    id: 'counselor', projectId: 16, icon: 'Users', date: 'November 2026–Present',
     image: '/desktop-preview/counselor-icon.webp', color: 'sage',
     summary: 'Thoughtful ministering, organized.',
     screens: [
@@ -14,7 +14,7 @@ const previews = [
     features: ['People & households', 'Visits & reminders', 'Calendar planning', 'Interaction history'],
   },
   {
-    id: 'elephrend', projectId: 7, icon: 'Heart',
+    id: 'elephrend', projectId: 7, icon: 'Heart', date: undefined,
     image: '/desktop-preview/elephrend-icon.webp', color: 'lilac',
     summary: 'Remember what matters to your people.',
     screens: [
@@ -26,13 +26,13 @@ const previews = [
     features: ['Voice-first capture', 'Personal details', 'Gift ideas', 'On-device data'],
   },
   {
-    id: 'turn', projectId: 17, icon: 'RotateCcw', image: '', color: 'yellow',
+    id: 'turn', projectId: 17, icon: 'RotateCcw', date: 'July 2026', image: '', color: 'yellow',
     summary: 'Game night, without “is it my turn?”',
     screens: [],
     features: ['Host or join a game', 'Shared player roster', 'Turn countdowns', 'Green active-turn screen', 'Pause & reconnect', 'Game-over stats'],
   },
   {
-    id: 'cleaner', projectId: 13, icon: 'ImageIcon', image: '', color: 'blue',
+    id: 'cleaner', projectId: 13, icon: 'ImageIcon', date: undefined, image: '', color: 'blue',
     summary: 'Make room, one choice at a time.',
     screens: [],
     features: ['Photos & videos', 'Selected files', 'Contact review', 'Keep or queue', 'Review before confirming', 'No account or tracking'],
