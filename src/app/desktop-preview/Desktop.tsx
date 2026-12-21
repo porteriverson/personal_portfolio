@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type P
 import Image from 'next/image';
 import Link from 'next/link';
 import emailjs from '@emailjs/browser';
-import { ArrowLeft, ArrowRight, BookOpen, Bot, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Linkedin, List, Mail, Maximize2, Minus, Search, Smartphone, UserRound, Wifi, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Bot, BriefcaseBusiness, CalendarDays, Code2, ExternalLink, FileText, FolderOpen, Github, Globe, Grid2X2, Home, Layers3, Linkedin, Mail, Maximize2, Minus, Smartphone, UserRound, Users, Wifi, X } from 'lucide-react';
 import { projectsData } from '@/content/projects';
 import type { Project } from '@/lib/portfolio/types';
 import { formatProjectTimeframe } from '@/lib/portfolio/projectDates';
@@ -231,14 +231,47 @@ function About({ open }: { open: (id: AppId) => void }) {
 }
 
 function Projects() {
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState('All');
+  const [filter, setFilter] = useState<'All' | Project['type']>('All');
   const [selected, setSelected] = useState<Project | null>(null);
-  const [view, setView] = useState<'icons' | 'list'>('icons');
   const [imageIndex, setImageIndex] = useState(0);
-  const filtered = projectsData.filter(p => (filter === 'All' || p.type === filter) && `${p.title} ${p.technologies.join(' ')}`.toLowerCase().includes(query.toLowerCase()));
-  if (selected) return <div className="content-page project-detail"><button className="text-button back-link" onClick={() => setSelected(null)}><ArrowLeft size={15}/> All projects</button><span className="eyebrow">{selected.type} / {formatProjectTimeframe(selected)}</span><h2>{selected.title}</h2><div className="project-screenshot"><Image src={selected.images[imageIndex]} alt={`${selected.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/><div className="screenshot-nav">{selected.images.map((_, i) => <button key={i} aria-label={`Show screenshot ${i + 1}`} aria-pressed={imageIndex === i} onClick={() => setImageIndex(i)}>{i + 1}</button>)}</div></div><p>{selected.description}</p>{selected.contributions && <><h3>{selected.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{selected.contributions}</p></>}<div className="tech-tags">{selected.technologies.map(t => <span key={t}>{t}</span>)}</div><div className="project-links">{selected.demoLink && selected.demoLink !== '#' && <a className="primary-button" href={selected.demoLink} target="_blank" rel="noopener noreferrer">{selected.demoLabel || "Open live site"} <ExternalLink size={15}/></a>}{selected.appStoreLink && <a className="secondary-button" href={selected.appStoreLink} target="_blank" rel="noopener noreferrer">View on App Store <ExternalLink size={15}/></a>}{selected.video && <a className="secondary-button" href={selected.video} target="_blank" rel="noopener noreferrer">Recorded demo <ExternalLink size={15}/></a>}{selected.repoLink && selected.repoLink !== '#' && <a className="secondary-button" href={selected.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>;
-  return <div className="content-page project-explorer"><div className="explorer-heading"><h2>Projects</h2><span className="count-badge">{filtered.length} items</span></div><div className="project-toolbar"><div className="filter-tabs" aria-label="Project folders">{['All', 'Personal', 'Professional', 'Group'].map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div><div className="explorer-tools"><label className="project-search"><Search size={15}/><input aria-label="Search projects" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)}/></label><div className="view-switch" aria-label="Project view"><button aria-label="Icon view" title="Icon view" aria-pressed={view === 'icons'} onClick={() => setView('icons')}><Grid2X2 size={16}/></button><button aria-label="List view" title="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={17}/></button></div></div></div><div className={`project-grid ${view === 'list' ? 'list-view' : ''}`}>{filtered.map(p => <button key={p.id} className="project-tile" onClick={() => { setSelected(p); setImageIndex(0); }}><div className="project-thumbnail"><Image src={p.images[0]} alt="" width={440} height={240} unoptimized/>{p.status && <span>{p.status}</span>}</div><div className="project-tile-copy"><span className="eyebrow">{p.type}</span><h3>{p.title}<ArrowRight size={17}/></h3><p>{p.technologies.slice(0, 3).join(' / ')}</p></div></button>)}</div>{!filtered.length && <div className="empty-state"><Search size={30}/><h3>No projects found.</h3><button className="secondary-button" onClick={() => { setQuery(''); setFilter('All'); }}>Clear filters</button></div>}</div>;
+  const filtered = projectsData.filter(project => filter === 'All' || project.type === filter);
+  const filters = ['All', 'Personal', 'Professional', 'Group'] as const;
+
+  return <div className="desktop-file-explorer">
+    <aside className="project-folders" aria-label="Project folders">
+      <p className="folder-label"><FolderOpen size={15}/> Folders</p>
+      <nav aria-label="Filter projects by category">
+        {filters.map(folder => <button key={folder} aria-pressed={filter === folder} onClick={() => setFilter(folder)}>
+          {folder === 'All' ? <Layers3 size={16}/> : folder === 'Personal' ? <UserRound size={16}/> : folder === 'Professional' ? <BriefcaseBusiness size={16}/> : <Users size={16}/>}
+          <span>{folder === 'All' ? 'All projects' : folder}</span><small>{folder === 'All' ? projectsData.length : projectsData.filter(project => project.type === folder).length}</small>
+        </button>)}
+      </nav>
+      <p className="folder-tip">Select a file to open its project window.</p>
+    </aside>
+    <section className="project-file-list" aria-label="Projects">
+      <header className="file-list-heading"><span><FolderOpen size={15}/> Projects <b>/</b> {filter === 'All' ? 'All projects' : filter}</span><small>{filtered.length} items</small></header>
+      <div className="file-list-columns"><span><Code2 size={14}/> Name</span><span>Category</span><span>Status</span><span><CalendarDays size={14}/> Dates</span></div>
+      <div className="file-list-rows">
+        {filtered.map(project => <button key={project.id} className="project-file-row" onClick={() => { setSelected(project); setImageIndex(0); }} aria-label={`Open ${project.title}`}>
+          <span className="file-project-name"><span className="file-project-icon"><Code2 size={17}/></span><span><strong>{project.title}</strong><small>{project.type} · {formatProjectTimeframe(project)}</small></span></span>
+          <span className="file-category">{project.type}</span>
+          <span className="file-status">{project.status ? <i className={`status-${project.status.toLowerCase().replace(' ', '-')}`}>{project.status}</i> : '—'}</span>
+          <span className="file-dates">{formatProjectTimeframe(project)}</span>
+        </button>)}
+        {!filtered.length && <p className="empty-state">No projects in this folder yet.</p>}
+      </div>
+      <footer className="file-list-footer">Showing {filtered.length} of {projectsData.length} projects</footer>
+    </section>
+    {selected && <div className="project-file-backdrop" role="presentation">
+      <section className="project-file-window" role="dialog" aria-modal="true" aria-labelledby="project-file-title" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setSelected(null); } }}>
+        <header className="project-file-titlebar"><span className="project-window-lights" aria-hidden="true"><i/><i/><i/></span><span className="project-window-caption">Project file — {selected.title}</span><button onClick={() => setSelected(null)} aria-label="Close project window">Close ×</button></header>
+        <div className="project-file-content">
+          <div className="project-file-preview"><Image src={selected.images[imageIndex]} alt={`${selected.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/>{selected.images.length > 1 && <div className="project-preview-controls"><button onClick={() => setImageIndex(index => (index - 1 + selected.images.length) % selected.images.length)} aria-label="Previous image">‹</button><span>{imageIndex + 1} / {selected.images.length}</span><button onClick={() => setImageIndex(index => (index + 1) % selected.images.length)} aria-label="Next image">›</button></div>}</div>
+          <div className="project-file-copy"><span className="eyebrow">{selected.type} / {formatProjectTimeframe(selected)}</span><h2 id="project-file-title">{selected.title}</h2><p>{selected.description}</p>{selected.contributions && <><h3>{selected.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{selected.contributions}</p></>}<h3>Technologies</h3><div className="tech-tags">{selected.technologies.map(technology => <span key={technology}>{technology}</span>)}</div><div className="project-links">{selected.demoLink && selected.demoLink !== '#' && <a className="primary-button" href={selected.demoLink} target="_blank" rel="noopener noreferrer">{selected.demoLabel || 'Open live site'} <ExternalLink size={15}/></a>}{selected.appStoreLink && <a className="secondary-button" href={selected.appStoreLink} target="_blank" rel="noopener noreferrer">View on App Store</a>}{selected.video && <a className="secondary-button" href={selected.video} target="_blank" rel="noopener noreferrer">Recorded demo</a>}{selected.repoLink && selected.repoLink !== '#' && <a className="secondary-button" href={selected.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>
+        </div>
+      </section>
+    </div>}
+  </div>;
 }
 
 function Contact() {
