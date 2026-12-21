@@ -292,6 +292,7 @@
   .resize-handle { display:none; }
 }
 .menubar-dropdown { position:relative; flex:0 0 auto; }
+.menubar-dropdown::after { position:absolute; top:100%; left:0; width:100%; height:8px; content:""; }
 .menubar-brand { display:flex; align-items:center; gap:8px; padding:4px 6px 4px 0; border-radius:5px; white-space:nowrap; }
 .menubar-brand:hover,.menubar-menu-trigger:hover { background:#ffffff1c; }
 .menubar-brand strong { font-size:12px; font-weight:550; }
@@ -299,6 +300,8 @@
 .menubar-dropdown-panel { position:absolute; z-index:600; top:calc(100% + 7px); left:0; display:flex; min-width:150px; flex-direction:column; padding:5px; border:1px solid #ffffff24; border-radius:7px; background:#202725f2; box-shadow:0 8px 24px #0006; backdrop-filter:blur(18px); }
 .menubar-dropdown-panel button,.menubar-dropdown-panel a { display:flex; align-items:center; min-height:34px; padding:0 10px; border-radius:4px; color:#e8e9e2; font-size:11px; white-space:nowrap; text-align:left; }
 .menubar-dropdown-panel button:hover,.menubar-dropdown-panel a:hover { background:#ffffff1c; color:#f3b28f; }
+.phone-header-date { display:block; color:#aeb8a2; font-size:8px; font-weight:400; line-height:1.1; }
+.phone-app-header .phone-header-date { flex:none; text-align:center; }
 @media(max-width:760px) {
   .menubar-brand { gap:6px; }
   .menubar-brand strong { font-size:11px; }

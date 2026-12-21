@@ -48,38 +48,25 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
   );
 
   return (
-    // Modal Overlay
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 p-4 md:p-8">
-      {/* Modal Content */}
-      <div className="relative bg-[#2a2f2f] rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto transform transition-all duration-300 scale-100 opacity-100">
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-10 text-white hover:text-gray-400 transition-colors"
-          aria-label="Close modal"
-        >
-          <svg
-            className="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6" role="presentation">
+      <div role="dialog" aria-modal="true" aria-labelledby="project-window-title" className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-white/15 bg-[#202626] shadow-[0_32px_100px_rgba(0,0,0,0.65)]">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#171c1c] px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#ff6258]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#f4bf4f]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#38c95f]" />
+            <span className="ml-3 truncate text-xs font-medium text-gray-400">Project file — {project.title}</span>
+          </div>
+          <button onClick={onClose} className="rounded-md px-2 py-1 text-xs font-medium text-gray-400 transition-colors hover:bg-white/10 hover:text-white" aria-label="Close project window">Close <span aria-hidden="true">×</span></button>
+        </div>
 
         {/* Modal Header with Image Carousel */}
-        <div className="relative flex h-[50vh] min-h-[20rem] w-full items-center justify-center overflow-hidden rounded-t-xl bg-[#202525] md:h-[60vh]">
+        <div className="relative flex h-[42vh] min-h-[16rem] max-h-[34rem] w-full shrink-0 items-center justify-center overflow-hidden bg-[#202525]">
           <Image
             src={project.images[currentImageIndex]}
             alt={project.title}
             fill
-            className="rounded-t-xl object-contain p-4"
+            className="object-contain p-4"
             priority
           />
 
@@ -130,13 +117,16 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
           )}
 
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 to-transparent"></div>
-          <div className="absolute bottom-4 left-4 text-white p-2">
-            <h2 className="text-3xl md:text-4xl font-extrabold">
+          <div className="absolute bottom-4 left-4 p-2 text-white">
+            <h2 id="project-window-title" className="text-3xl font-extrabold md:text-4xl">
               {project.title}
             </h2>
-            <p className="rounded-full bg-[#ed7b49] justify-center flex text-md md:text-lg">
-              {project.type} Project
-            </p>
+            <div className="mt-2 flex flex-wrap gap-2 text-sm md:text-base">
+              <span className="rounded-full bg-[#ed7b49] px-3 py-1">{project.type} Project</span>
+              {project.tags?.map((tag) => (
+                <span key={tag} className="rounded-full bg-[#202525] px-3 py-1">{tag}</span>
+              ))}
+            </div>
             {project.status && (
               <p className="mt-2 text-sm font-semibold uppercase tracking-wider text-gray-200">
                 {project.status}
@@ -147,7 +137,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 md:p-8 space-y-6 text-gray-400">
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-6 text-gray-400 md:p-8">
           <div>
             <h3 className="text-2xl font-bold mb-2 text-white">
               Project Overview

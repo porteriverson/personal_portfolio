@@ -34,6 +34,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onCardClick }) => {
         </span>
       )}
 
+      {(project.type || project.tags?.length) && (
+        <span className="absolute left-4 top-4 rounded-full bg-[#141a1a]/90 px-3 py-1 text-xs font-semibold text-white">
+          {[project.type, ...(project.tags ?? [])].join(' · ')}
+        </span>
+      )}
+
       {/* Gradient Overlay for Title and Timeframe */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-4">
         <div className="text-white">

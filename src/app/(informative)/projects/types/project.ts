@@ -12,6 +12,7 @@ export interface Project {
   appStoreLink?: string;
   repoLink?: string;
   type: 'Personal' | 'Group' | 'Professional';
+  tags?: string[];
   status?: 'Live' | 'In Progress' | 'Prototype' | 'Utility';
   featured?: boolean;
   contributions?: string;

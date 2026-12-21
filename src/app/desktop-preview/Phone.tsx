@@ -22,7 +22,7 @@ const playableIds = new Set(['turn', 'counselor', 'elephrend']);
 
 const apps = [
   {
-    id: 'counselor', name: 'Third Counselor', icon: Users,
+    id: 'counselor', name: 'Third Counselor', date: 'November 2026–Present', icon: Users,
     image: '/desktop-preview/counselor-icon.webp', color: 'sage',
     summary: 'Thoughtful ministering, organized.',
     description: 'Keep track of people, plan visits, log interactions, and remember who needs a follow-up.',
@@ -36,7 +36,7 @@ const apps = [
     features: ['People & households', 'Visits & reminders', 'Calendar planning', 'Interaction history'],
   },
   {
-    id: 'elephrend', name: 'Elephrend', icon: Heart,
+    id: 'elephrend', name: 'Elephrend', date: undefined, icon: Heart,
     image: '/desktop-preview/elephrend-icon.webp', color: 'lilac',
     summary: 'Remember what matters to your people.',
     description: 'A voice-first personal relationship assistant for iPhone. Remember birthdays, conversations, important moments, and thoughtful gift ideas.',
@@ -50,14 +50,14 @@ const apps = [
     features: ['Voice-first capture', 'Personal details', 'Gift ideas', 'On-device data'],
   },
   {
-    id: 'turn', name: 'Whose Turn', icon: RotateCcw, image: '', color: 'yellow',
+    id: 'turn', name: 'Whose Turn', date: 'July 2026', icon: RotateCcw, image: '', color: 'yellow',
     summary: 'Game night, without “is it my turn?”',
     description: 'A lightweight mobile app for in-person board, card, and party games. One person hosts, others join with a short two-word code, and each phone lights up green when it’s that player’s turn.',
     source: 'https://github.com/porteriverson/whose-turn', screens: [],
     features: ['Host or join a game', 'Shared player roster', 'Turn countdowns', 'Green active-turn screen', 'Pause & reconnect', 'Game-over stats'],
   },
   {
-    id: 'cleaner', name: 'Swipe Cleaner', icon: ImageIcon, image: '', color: 'blue',
+    id: 'cleaner', name: 'Swipe Cleaner', date: undefined, icon: ImageIcon, image: '', color: 'blue',
     summary: 'Make room, one choice at a time.',
     description: 'An on-device iPhone cleanup prototype. Review photos, videos, contacts, and selected files one at a time. Keep an item or queue it, then review the queue before confirming any changes in the real app.',
     source: 'https://github.com/porteriverson/swipe-cleaner', screens: [],
@@ -113,7 +113,7 @@ export default function Phone() {
           </nav>
           <div className="phone-page-dots" aria-hidden="true"><i /><i /></div>
         </div> : <>
-          <header className="phone-app-header"><button onClick={() => playable && demoHome ? showAppInfo() : goBack()} aria-label={playable && demoHome ? `About ${app.name}` : playable ? `Back within ${app.name}` : screen === null ? 'Back to phone home' : screen > 0 ? 'Previous screen' : `Back to ${app.name} overview`}>{playable && demoHome ? <Info size={17} /> : <ChevronLeft size={19} />}</button><span>{app.name}</span><button onClick={goHome} aria-label="Phone home"><Home size={16} /></button></header>
+          <header className="phone-app-header"><button onClick={() => playable && demoHome ? showAppInfo() : goBack()} aria-label={playable && demoHome ? `About ${app.name}` : playable ? `Back within ${app.name}` : screen === null ? 'Back to phone home' : screen > 0 ? 'Previous screen' : `Back to ${app.name} overview`}>{playable && demoHome ? <Info size={17} /> : <ChevronLeft size={19} />}</button><span>{app.name}{app.date && <small className="phone-header-date">{app.date}</small>}</span><button onClick={goHome} aria-label="Phone home"><Home size={16} /></button></header>
           {playable && app.id === 'counselor' ? <ThirdCounselor onNavigationChange={reportNavigation} /> : playable && app.id === 'elephrend' ? <Elephrend onNavigationChange={reportNavigation} /> : playable && app.id === 'turn' ? <WhoseTurn onNavigationChange={reportNavigation} /> : current ? <div className="phone-tour">
             <div className="tour-image"><Image src={current.image} alt={`${app.name}: ${current.title}. Actual app screenshot.`} width={660} height={1260} unoptimized priority /></div>
             <div className="tour-caption" aria-live="polite"><span>SCREEN TOUR · {(screen ?? 0) + 1} / {app.screens.length}</span><h3>{current.title}</h3><p>{current.text}</p></div>

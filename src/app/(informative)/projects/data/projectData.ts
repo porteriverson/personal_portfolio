@@ -300,6 +300,7 @@ const rawProjectsData: Project[] = [
       "https://drive.google.com/drive/folders/1UFx7PT1VHQFfswMLEnAdQeoUFmJrXEG_?usp=share_link",
     repoLink: "https://github.com/sand20man/Winter_Intex_1-10.git",
     type: "Group",
+    tags: ["School"],
     contributions:
       "Machine Learning Model for Recommentations, Ratings and Movie Details Page, API Development with .NET",
   },
@@ -319,6 +320,7 @@ const rawProjectsData: Project[] = [
       "https://drive.google.com/drive/folders/1AQwP5cdbPartuxt8e0nGiapGEoDRHHyu?usp=share_link",
     repoLink: "https://github.com/Jburton175/INTEX.git",
     type: "Group",
+    tags: ["School"],
     contributions:
       "Database Normalization, Data Visualizations, UI Design, CRUD with Node.js and Express",
   },
@@ -326,7 +328,7 @@ const rawProjectsData: Project[] = [
     id: 7,
     title: "Elephrend",
     startDate: "2025-12-01",
-    endDate: "Present",
+    endDate: "2026-10-01",
     images: [
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/elephrend-ideas.jpeg",
       "https://vxxoyghhxvuwltfkegva.supabase.co/storage/v1/object/public/portfolio-photos/elephrend-record.jpeg",
@@ -389,6 +391,8 @@ const rawProjectsData: Project[] = [
     // video: "",
     // repoLink: "",
     type: "Personal",
+    status: "Utility",
+    featured: false,
     contributions: "",
   },
   {
@@ -423,7 +427,8 @@ const rawProjectsData: Project[] = [
   {
     id: 15,
     title: "Premier League Prediction Engine",
-    startDate: "2026-08-01",
+    startDate: "2026-06-01",
+    endDate: "2026-07-01",
     images: ["/soccer.png"],
     description:
       "A reproducible machine-learning pipeline that syncs Premier League results from FotMob, combines them with historical match data, and predicts upcoming results using historical form, expected goals, team ratings, and player availability.",
@@ -460,6 +465,7 @@ const rawProjectsData: Project[] = [
     id: 12,
     title: "Kate Iverson Media",
     startDate: "2026-09-01",
+    endDate: "2026-10-01",
     images: ["/projects/kate-media.png"],
     description:
       "A portfolio and inquiry website for a short-form video and social media management business, paired with a private operations dashboard for managing clients, invoices, and contracts.",
