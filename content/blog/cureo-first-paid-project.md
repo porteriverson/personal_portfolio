@@ -7,7 +7,7 @@ tags:
   - Web App
   - Professional
   - AWS
-projectIds: [5]
+projectIds: [8]
 ---
 
 I was pumped that my uncle, Tyler, asked me to build cureo. He and his business partner, both doctors, found a problem in the industry. There are certain, easily diagnosable things that people go straight to the pharmacy to get medicine for. The problem? Those meds were prescription only. Cureo fills the gap and helps sick people get medicine faster and cheaper. 
