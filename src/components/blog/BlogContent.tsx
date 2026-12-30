@@ -4,7 +4,7 @@ import { projectsData } from '@/content/projects';
 import type { BlogPost } from '@/lib/portfolio/blogTypes';
 
 export function BlogIntro() {
-  return <><h1>Project notes</h1><p className="blog-intro">What I’m building, the decisions behind it, and what I’m learning along the way.</p></>;
+  return <><h1>Deliberately Human Thoughts</h1><p className="blog-intro">I typed all of these words, crazy, I know. Read why here → <Link href="/blog/human-thoughts">Human Thoughts</Link></p></>;
 }
 
 export function BlogList({ posts, onSelect }: { posts: BlogPost[]; onSelect?: (post: BlogPost) => void }) {

@@ -41,26 +41,26 @@ Elephrend still has value for both ends of this spectrum, and there is a growing
 
 ## Some honest reflection
 
-The more I built, the more I knew that building the app was actually the easy part, and marketing it was going to be the hard part for me. Putting your own work into the world is vulnerable and opens you up to criticism (and praise, but my brain just worried about potential criticism). Any time you build a consumer app, it is hard to beat the organic and natural distribution channel of social media. I knew it was inevitable, so I set the goal to post about it consistently leading up to launch day.
+Turns out, building an app is actually the easy part. Marketing it was going to be the hard part for me. Putting my work into the world is vulnerable becuase it opens up opportunity for criticism (and praise, but my brain was focused on the critiques). Consumer app are best marketed to consumers so I knew social media content it was inevitable. I set the goal to post everyday for the month leading up to launch day.
 
-Looking back, I am proud of my commitment to this. I posted every day across TikTok, Instagram, and YouTube for about seven or eight weeks in total. Across that stretch, the posts reached about 80,000 views. Elephrend has around 100 downloads. About 20% of those users are still monthly active users.
+I am proud of my commitment to this goal. I posted daily on TikTok, Instagram, and YouTube for about seven or eight weeks in total. Across that stretch, the posts reached about 80,000 views. Resulting in about 100 downloads. 20% of those users are still using it today.
 
-I’m proud of those numbers, and I want to be honest about what they mean. The 80,000 views came from consistency, transparency, and commitment to my goal; the 100 downloads show how many people took the next step. Admittedly, a good chunk of the people who downloaded it at first know me and did it to support me. Several months after the launch, though, I find it encouraging that there are still people who use Elephrend to be a better friend. If nothing else, I use it, and it helped start my next project, [Third Counselor](https://porteriverson.com/projects), which I’m even more excited about. I'll have an article about that one soon.
+I'm happy about those numbers! The 80,000 views came from consistency, transparency, and commitment to my goal, and the 100 downloads show how many people took the next step. Admittedly, a good chunk of the people who downloaded it know me and did it to support me. Either way, I find it encouraging that there are still people who use Elephrend to be a better friend. If nothing else, I use it, and it helped start my next project, [Third Counselor](https://porteriverson.com/projects), which I’m even more excited about. I'll have an article about that one soon.
 
 
 ## Lessons learned
 
 ### Narrow > broad audience
 
-People would ask me who Elephrend is for, and I would usually say, “Well, everybody that has/wants friends.” I think the problems I mentioned above, and the wide breadth of who I was building for, make it difficult for Elephrend to grow. That is why I'm more excited about Third Counselor, which has similar features and functions as Elephrend, but is built for a specific group of people.
+People would ask me who Elephrend is for, and I would usually say, “Well, everybody that has/wants friends.” I think the problems I mentioned above, and the huge target audience that I was building for, make it difficult for Elephrend to grow. That is why I'm more excited about Third Counselor, which has similar features as Elephrend, but is built for a specific group of people.
 
 ### nobody will discover it on their own
 
-Showing up every day to post on social media was useful practice, but it changed how I approached later projects. I don't like doing that sort of marketing, so my projects going forward have more organic growth strategies, like the referral program in Third Counselor.
+I don't like doing social media marketing. Showing up every day to post on social media was useful practice, but it changed how I approached future projects. Going forward I have more organic growth strategies, like the referral program in Third Counselor.
 
 ### opportunity awaits
 
-This started as a collection of things I wanted to do to improve my friendships. Less than a year later, it is on the App Store with other people using it every day to help their friendships too. Above all, this makes me excited that dreams can become reality, and there is opportunity to help people as I work on solutions to interesting problems.
+This started as a collection of things I wanted to do to improve my friendships. Less than a year later, it is on the App Store with other people using it every day to help their friendships too. That makes me excited that dreams can become reality, and there is opportunity to help people as I try to solve to interesting problems.
 
 ## Final Thoughts
 
