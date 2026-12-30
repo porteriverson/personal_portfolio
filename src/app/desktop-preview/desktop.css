@@ -224,6 +224,11 @@
 .file-project-name { display:flex; align-items:center; gap:10px; min-width:0; }
 .file-project-icon { display:grid; width:34px; height:34px; flex:0 0 34px; place-items:center; overflow:hidden; border:1px solid #d4d9cd; border-radius:5px; background:#eef0e9; color:#ad704e; }
 .file-project-icon img { width:100%; height:100%; object-fit:cover; }
+.project-artwork-fallback { display:flex; align-items:center; justify-content:center; gap:14px; color:#f4f1e7; background:radial-gradient(circle at 78% 18%,#d58a5b55,transparent 34%),linear-gradient(135deg,#29392f,#51644c); }
+.file-project-icon.project-artwork-fallback { width:34px; height:34px; flex:0 0 34px; border:1px solid #c9d0c0; border-radius:5px; color:#f8f2e6; }
+.project-artwork-mark { display:grid; width:58px; height:58px; flex:0 0 58px; place-items:center; border:1px solid #ffffff55; border-radius:16px; background:#ffffff18; color:inherit; font-size:19px; font-weight:650; letter-spacing:-1px; }
+.file-project-icon .project-artwork-mark { width:auto; height:auto; flex:initial; border:0; border-radius:0; background:transparent; font-size:12px; letter-spacing:-.5px; }
+.project-artwork-title { font-size:clamp(22px,4vw,40px); font-weight:600; letter-spacing:-1.7px; }
 .file-project-name>span:last-child { display:grid; gap:3px; min-width:0; }
 .file-project-name strong { overflow:hidden; color:#394238; font-size:11px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
 .file-project-name small { overflow:hidden; color:#58634f; font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
@@ -238,6 +243,7 @@
 .desktop-project-detail { min-height:100%; }
 .desktop-project-preview { position:relative; display:grid; min-height:150px; max-height:310px; place-items:center; overflow:hidden; background:#202722; }
 .desktop-project-preview>img { width:100%; height:clamp(150px,32vh,310px); object-fit:contain; }
+.project-detail-fallback { position:absolute; inset:0; }
 .project-preview-controls { position:absolute; right:10px; bottom:10px; display:flex; align-items:center; gap:8px; padding:4px 7px; border-radius:20px; background:#101510c9; color:#fff; font-size:9px; }
 .project-preview-controls button { width:22px; height:22px; border-radius:50%; background:#ffffff20; font-size:17px; line-height:1; }
 .project-file-copy { padding:20px 24px 24px; }
@@ -503,28 +509,40 @@
 .blog-desktop .blog-navigation a:hover { color:var(--blog-rust); }
 .blog-desktop .blog-article-header {
   max-width:720px;
-  margin:0 auto 39px;
-  padding:clamp(22px,3vw,34px);
-  border:1px solid #ded8c8;
-  border-radius:3px;
-  background:linear-gradient(115deg,#eee9db 0%,#f7f4eb 72%);
-  box-shadow:5px 5px 0 #dfdacb;
+  margin:0 auto 32px;
+  padding:8px 0 24px;
+  border-bottom:1px solid #d9d4c5;
+  background:transparent;
 }
-.blog-desktop .blog-article-header time { display:inline-block; margin-bottom:15px; }
+.blog-desktop .blog-article-header time {
+  display:inline-block;
+  margin-bottom:16px;
+  color:#7b806f;
+  font:500 10px/1.4 var(--font-geist-mono),monospace;
+  letter-spacing:1.15px;
+  text-transform:uppercase;
+}
 .blog-desktop .blog-article-header h1 {
-  max-width:620px;
-  margin:0 0 14px;
+  max-width:650px;
+  margin:0 0 16px;
   color:var(--blog-ink);
-  font:600 clamp(31px,4vw,48px)/1.04 Georgia,'Times New Roman',serif;
-  letter-spacing:-1.7px;
+  font:600 clamp(34px,4.4vw,50px)/1.08 Georgia,'Times New Roman',serif;
+  letter-spacing:-1.55px;
 }
 .blog-desktop .blog-article-header .blog-intro {
-  max-width:550px;
+  max-width:570px;
   margin:0;
   color:#65705f;
-  font:italic 16px/1.65 Georgia,'Times New Roman',serif;
+  font:italic 16px/1.7 Georgia,'Times New Roman',serif;
 }
-.blog-desktop .blog-article-header .blog-tags { margin-top:20px; }
+.blog-desktop .blog-article-header .blog-tags { gap:6px; margin-top:18px; }
+.blog-desktop .blog-article-header .blog-tags span {
+  padding:4px 8px;
+  border:1px solid #ded9ca;
+  border-radius:2px;
+  background:#f3f0e6;
+  color:#777b6a;
+}
 .blog-desktop .blog-prose {
   max-width:660px;
   margin:0 auto;
@@ -596,7 +614,7 @@
 .blog-desktop :focus-visible { outline:2px solid #a95635; outline-offset:4px; }
 @media(max-width:760px) {
   .blog-desktop { padding:25px 22px 42px; }
-  .blog-desktop .blog-article-header { padding:22px; box-shadow:3px 3px 0 #dfdacb; }
+  .blog-desktop .blog-article-header { padding:5px 0 20px; }
   .blog-desktop .blog-prose { font-size:15px; line-height:1.82; }
 }
 @media(prefers-reduced-motion:reduce) {

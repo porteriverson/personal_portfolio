@@ -236,6 +236,18 @@ function About({ open }: { open: (id: AppId) => void }) {
   return <div className="content-page"><h2>My Journey</h2><div className="moments">{journey.map(moment => <article key={moment.id}><Image src={moment.imageUrl!} alt={moment.title} width={170} height={140}/><div><span className="eyebrow">{moment.dateTime}</span><h3>{moment.title}</h3><p>{moment.description}</p></div></article>)}</div><button className="primary-button" onClick={() => open('contact')}>Contact me <ArrowRight size={16}/></button></div>;
 }
 
+function ProjectArtwork({ project }: { project: Project }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  if (imageFailed) {
+    return <span className="file-project-icon project-artwork-fallback" aria-label={`${project.title} image unavailable`}>
+      <span className="project-artwork-mark" aria-hidden="true">{project.title.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}</span>
+    </span>;
+  }
+  return <span className="file-project-icon">
+    <Image src={project.images[0]} alt="" width={34} height={34} unoptimized onError={() => setImageFailed(true)} />
+  </span>;
+}
+
 function Projects({ openApp, openProject }: { openApp: (id: AppId) => void; openProject: (project: Project) => void }) {
   const [filter, setFilter] = useState<'All' | Project['type']>('All');
   const [sort, setSort] = useState<{ key: 'name' | 'category' | 'status' | 'dates'; direction: 'asc' | 'desc' }>({ key: 'dates', direction: 'desc' });
@@ -286,7 +298,7 @@ function Projects({ openApp, openProject }: { openApp: (id: AppId) => void; open
       </div>
       <div className="file-list-rows">
         {sorted.map(project => <button key={project.id} className="project-file-row" onClick={() => openProject(project)} aria-label={`Open ${project.title}`}>
-          <span className="file-project-name"><span className="file-project-icon"><Image src={project.images[0]} alt="" width={34} height={34} unoptimized/></span><span><strong>{project.title}</strong><small>{project.type} · {formatProjectTimeframe(project)}</small></span></span>
+          <span className="file-project-name"><ProjectArtwork project={project}/><span><strong>{project.title}</strong><small>{project.type} · {formatProjectTimeframe(project)}</small></span></span>
           <span className="file-category">{project.type}</span>
           <span className="file-status">{project.status ? <i className={`status-${project.status.toLowerCase().replace(' ', '-')}`}>{project.status}</i> : '—'}</span>
           <span className="file-dates">{formatProjectTimeframe(project)}</span>
@@ -300,8 +312,13 @@ function Projects({ openApp, openProject }: { openApp: (id: AppId) => void; open
 
 function ProjectDetailWindow({ project }: { project: Project }) {
   const [imageIndex, setImageIndex] = useState(0);
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => {
+    setImageIndex(0);
+    setImageFailed(false);
+  }, [project.id]);
   return <div className="desktop-project-detail">
-    <div className="desktop-project-preview"><Image src={project.images[imageIndex]} alt={`${project.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized/>{project.images.length > 1 && <div className="project-preview-controls"><button onClick={() => setImageIndex(index => (index - 1 + project.images.length) % project.images.length)} aria-label="Previous image">‹</button><span>{imageIndex + 1} / {project.images.length}</span><button onClick={() => setImageIndex(index => (index + 1) % project.images.length)} aria-label="Next image">›</button></div>}</div>
+    <div className="desktop-project-preview">{imageFailed ? <div className="project-artwork-fallback project-detail-fallback"><span className="project-artwork-mark" aria-hidden="true">{project.title.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}</span><span className="project-artwork-title">{project.title}</span></div> : <Image src={project.images[imageIndex]} alt={`${project.title} screenshot ${imageIndex + 1}`} width={1000} height={560} unoptimized onError={() => setImageFailed(true)} />}{project.images.length > 1 && <div className="project-preview-controls"><button onClick={() => { setImageFailed(false); setImageIndex(index => (index - 1 + project.images.length) % project.images.length); }} aria-label="Previous image">‹</button><span>{imageIndex + 1} / {project.images.length}</span><button onClick={() => { setImageFailed(false); setImageIndex(index => (index + 1) % project.images.length); }} aria-label="Next image">›</button></div>}</div>
     <div className="project-file-copy"><span className="eyebrow">{project.type} / {formatProjectTimeframe(project)}</span><h2>{project.title}</h2><p>{project.description}</p>{project.contributions && <><h3>{project.type === 'Personal' ? 'What I built' : 'My contributions'}</h3><p>{project.contributions}</p></>}<h3>Technologies</h3><div className="tech-tags">{project.technologies.map(technology => <span key={technology}>{technology}</span>)}</div><div className="project-links">{project.demoLink && project.demoLink !== '#' && <a className="primary-button" href={project.demoLink} target="_blank" rel="noopener noreferrer">{project.demoLabel || 'Open live site'} <ExternalLink size={15}/></a>}{project.appStoreLink && <a className="secondary-button" href={project.appStoreLink} target="_blank" rel="noopener noreferrer">View on App Store</a>}{project.video && <a className="secondary-button" href={project.video} target="_blank" rel="noopener noreferrer">Recorded demo</a>}{project.repoLink && project.repoLink !== '#' && <a className="secondary-button" href={project.repoLink} target="_blank" rel="noopener noreferrer"><Github size={16}/> View source</a>}</div></div>
   </div>;
 }
