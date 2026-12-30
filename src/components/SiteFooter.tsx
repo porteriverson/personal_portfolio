@@ -35,7 +35,7 @@ const SiteFooter = () => {
         <div className="flex flex-col gap-3 md:items-end">
           <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-400">
             <Link href="/connect" className="transition-colors duration-300 hover:text-white">
-              Connect your agent
+              MCP
             </Link>
             {siteNavLinks.map((link) => {
               const isActive = pathname === link.href;

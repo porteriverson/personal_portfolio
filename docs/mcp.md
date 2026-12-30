@@ -2,7 +2,7 @@
 
 Recruiters and technical peers can connect a remote MCP client to
 `https://porteriverson.com/api/mcp` after this change is deployed. Visitor
-instructions are available from the “Connect your agent” icon on `/desktop-preview`
+instructions are available from the “MCP” icon on `/desktop-preview`
 and at `/connect`, linked from the classic site footer. The desktop app opens in
 its own window and copies the endpoint on the current origin. Locally use
 `http://localhost:3000/api/mcp`.

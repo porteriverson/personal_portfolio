@@ -7,7 +7,7 @@ This route is intentionally independent of the live homepage. The shared
 - `Phone.tsx`: one phone launcher containing playable Whose Turn, Third Counselor,
   and Elephrend previews, real-screen tours, and product overviews.
 - `ResumeWindow.tsx`: shared résumé renderer, also used by the classic site.
-- `src/components/AgentConnect.tsx`: shared with `/connect`, the “Connect your agent” desktop app, with MCP setup,
+- `src/components/AgentConnect.tsx`: shared with `/connect`, the “MCP” desktop app, with MCP setup,
   a copyable server URL for the current origin, and suggested questions.
 - `desktop.css`: styles scoped to this preview.
 

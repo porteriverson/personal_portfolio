@@ -31,10 +31,10 @@ const shortcuts = [
   { id: 'resume', name: 'Resume', icon: FileText, color: 'cream' },
   { id: 'apps', name: 'Mobile apps', icon: Smartphone, color: 'lilac' },
   { id: 'contact', name: 'Contact', icon: Mail, color: 'blue' },
-  { id: 'agent', name: 'Connect your agent', icon: Bot, color: 'yellow' },
+  { id: 'agent', name: 'MCP', icon: Bot, color: 'yellow' },
 ] as const;
 const titleFor = (id: AppId) => id === 'about' ? 'My Journey' : id === 'contact' ? 'New message' : id === 'project-detail' ? 'Project' : shortcuts.find(s => s.id === id)!.name;
-const menuLabelFor = (id: AppId) => id === 'about' ? 'About' : id === 'projects' ? 'Files' : id === 'apps' ? 'Apps' : id === 'agent' ? 'Agents' : shortcuts.find(s => s.id === id)!.name;
+const menuLabelFor = (id: AppId) => id === 'about' ? 'About' : id === 'projects' ? 'Files' : id === 'apps' ? 'Apps' : shortcuts.find(s => s.id === id)!.name;
 
 export default function Desktop({ posts }: { posts: BlogPost[] }) {
   const [windows, setWindows] = useState<WindowState[]>([]);
